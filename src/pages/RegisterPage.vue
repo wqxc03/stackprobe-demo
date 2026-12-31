@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { useHealthStore } from "../stores/health";
 import { useToastStore } from "../stores/toast";
 import { ApiError } from "../api/http";
 import { errorMessage } from "../lib/format";
@@ -9,6 +10,7 @@ import Icon from "../components/Icon.vue";
 import BrandMark from "../components/BrandMark.vue";
 
 const auth = useAuthStore();
+const health = useHealthStore();
 const toast = useToastStore();
 const router = useRouter();
 const route = useRoute();
@@ -24,6 +26,32 @@ const showInvite = ref(false);
 const fieldErrors = ref<Record<string, string>>({});
 const formError = ref("");
 const busy = ref(false);
+
+const storageReady = computed(() => health.isStorageAvailable);
+const storagePending = computed(() => health.checkedAt === null || health.loading);
+const r2Note = computed(() => {
+  if (storageReady.value) {
+    return "注册后你会得到独立的数据空间：笔记存在 D1，上传的图片和 PDF 存在私有 R2 桶，其他账号（包括管理员）读取时只会收到 404。";
+  }
+  if (health.isDegraded) {
+    return "注册后你会得到独立的数据空间：私有笔记存在 D1，其他账号（包括管理员）读取时只会收到 404。当前公网为降级演示：R2 未开通，文件上传与下载暂不可用，激活订阅后才会开放。";
+  }
+  if (storagePending.value) {
+    return "注册后你会得到独立的数据空间：私有笔记存在 D1，并按账号隔离。当前尚未确认完整 R2 存储可用，文件上传与下载入口保持隐藏；确认可用前不会展示任何文件上传能力。";
+  }
+  return "注册后你会得到独立的数据空间：私有笔记存在 D1，并按账号隔离。当前无法确认 R2 存储可用，文件上传与下载入口保持隐藏；请稍后重试健康检查。";
+});
+const r2Point = computed(() => {
+  if (storageReady.value) return "R2 文件经签名会话鉴权，再由 Worker 流式返回";
+  if (health.isDegraded) {
+    return "公网文件功能当前停用；R2 私有实现与本地绑定测试保留在仓库，激活订阅后可切换";
+  }
+  return "尚未确认 R2 存储可用；健康检查确认完整 R2 之前不展示上传入口";
+});
+
+onMounted(() => {
+  void health.ensureChecked();
+});
 
 function safeRedirect(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -95,10 +123,10 @@ async function submit(): Promise<void> {
         <BrandMark :size="42" />
         <span class="eyebrow" style="margin-top: 28px">Register · Private by default</span>
         <h1>从一条笔记开始，<br />验证整套栈。</h1>
-        <p>注册后你会得到独立的数据空间：笔记存在 D1，上传的图片和 PDF 存在私有 R2 桶，其他账号（包括管理员）读取时只会收到 404。</p>
+        <p data-testid="register-r2-note">{{ r2Note }}</p>
         <div class="auth-points">
           <div class="auth-point"><Icon name="database" :size="17" /><span>D1 外键与 owner_id 隔离每一条业务数据</span></div>
-          <div class="auth-point"><Icon name="layers" :size="17" /><span>R2 文件经签名会话鉴权，再由 Worker 流式返回</span></div>
+          <div class="auth-point"><Icon name="layers" :size="17" /><span>{{ r2Point }}</span></div>
           <div class="auth-point"><Icon name="key" :size="17" /><span>管理员邀请码只存在于 Worker Secret，不在前端构建产物中</span></div>
         </div>
       </div>

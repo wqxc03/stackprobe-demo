@@ -1,0 +1,242 @@
+
+> cloudflare-fullstack-demo@1.0.0 test:frontend
+> vitest run -c vitest.frontend.config.ts
+
+
+ RUN  v4.1.12 D:/AIWork/cloudflare-fullstack-demo
+
+ ✓ tests/frontend/upload.spec.ts (2 tests) 2ms
+ ✓ tests/frontend/format.spec.ts (4 tests) 4ms
+ ✓ tests/frontend/http.spec.ts (6 tests) 8ms
+ ✓ tests/frontend/auth-store.spec.ts (3 tests) 6ms
+ ✓ tests/frontend/health-store.spec.ts (5 tests) 5ms
+ ✓ tests/frontend/notes-store.spec.ts (3 tests) 10ms
+ ❯ tests/frontend/app-header.spec.ts (2 tests | 1 failed) 23ms
+     ✓ shows 文件 / 私有文件柜 links in confirmed full R2 mode 17ms
+     × hides file links in degraded mode and while storage health is still unknown 5ms
+ ❯ tests/frontend/admin-page.spec.ts (2 tests | 1 failed) 27ms
+     × does not claim live R2/file metrics in degraded mode; shows disabled/unactivated placeholders and an explicit note 21ms
+     ✓ shows real file and R2 storage metrics only in confirmed full healthy mode 5ms
+ ❯ tests/frontend/register-page.spec.ts (2 tests | 2 failed) 32ms
+     × makes no R2-online claim while health is pending, then explains the degraded deployment after the probe resolves 25ms
+     × shows the full R2 explanation only after a confirmed full healthy response 6ms
+ ✓ tests/frontend/files-page.spec.ts (3 tests) 43ms
+node.exe : 
+所在位置 行:1 字符: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\yyj\AppData\Roaming\np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frontend/admin-page.spec.ts > AdminPage storage metric wording > does not claim live R2/file metrics in de
+graded mode; shows disabled/unactivated placeholders and an explicit note
+AssertionError: expected '042个私有文件' to contain '已停用'
+
+Expected: "已停用"
+Received: "042个私有文件"
+
+ ❯ tests/frontend/admin-page.spec.ts:82:70
+     80|   it("does not claim live R2/file metrics in degraded mode; shows disa…
+     81|     const { wrapper } = await mountPage(degradedHealth);
+     82|     expect(wrapper.get('[data-testid="admin-metric-files"]').text()).t…
+       |                                                                      ^
+     83|     expect(wrapper.get('[data-testid="admin-metric-storage"]').text())…
+     84|     expect(wrapper.text()).not.toContain("R2 对象总大小");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/frontend/app-header.spec.ts > AppHeader file navigation follows confirmed storage availability > hides fil
+e links in degraded mode and while storage health is still unknown
+AssertionError: expected [ '栈验台STACKPROBE / CF-01', '总览', …(3) ] to not include '文件'
+ ❯ tests/frontend/app-header.spec.ts:86:37
+     84|   it("hides file links in degraded mode and while storage health is st…
+     85|     const degraded = mountHeader(degradedHealth, Date.now());
+     86|     expect(linkTexts(degraded)).not.toContain("文件");
+       |                                     ^
+     87|     expect(linkTexts(degraded)).toContain("笔记");
+     88|     expect(linkTexts(degraded)).toContain("管理概览");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/frontend/register-page.spec.ts > RegisterPage degraded-mode honesty > makes no R2-online claim while healt
+h is pending, then explains the degraded deployment after the probe resolves
+Error: Unable to get [data-testid="register-r2-note"] within: <div class="auth-page">
+  <aside class="auth-aside">
+    <div><svg class="brand-mark" width="42" height="42" viewBox="0 0 64 64" fill="none" role="img" aria-label="栈验台标志">
+        <rect width="64" height="64" rx="17" fill="#14201e"></rect>
+        <rect x="13" y="43" width="38" height="6" rx="3" fill="#ea6a2f"></rect>
+        <rect x="18" y="33" width="28" height="6" rx="3" fill="#f58a50"></rect>
+        <rect x="24" y="23" width="16" height="6" rx="3" fill="#ffc59f"></rect>
+        <circle cx="46" cy="18" r="6" fill="#f5f0e5"></circle>
+        <path d="M43.5 18.2 45.4 20l3.1-3.5" stroke="#14201e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin
+="round"></path>
+      </svg><span class="eyebrow" style="margin-top: 28px;">Register · Private by default</span>
+      <h1>从一条笔记开始，<br>验证整套栈。</h1>
+      <p>注册后你会得到独立的数据空间：笔记存在 D1，上传的图片和 PDF 存在私有 R2 桶，其他账号（包括管理员）读取时只会收到 404。</p>
+      <div class="auth-points">
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"></path>
+            <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path>
+            <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+          </svg><span>D1 外键与 owner_id 隔离每一条业务数据</span></div>
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+            <path d="m3 12 9 5 9-5"></path>
+            <path d="m3 16 9 5 9-5"></path>
+          </svg><span>R2 文件经签名会话鉴权，再由 Worker 流式返回</span></div>
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 7a4 4 0 1 1 3.5 4L20 13.5V17h-3.5v-2.5H14L10.5 18H7v-3.5L13 10"></path>
+            <path d="M16.5 7.5h.01"></path>
+          </svg><span>管理员邀请码只存在于 Worker Secret，不在前端构建产物中</span></div>
+      </div>
+    </div>
+    <div class="auth-aside-foot"><i></i> STACKPROBE / NEW OPERATOR</div>
+  </aside>
+  <section class="auth-form-panel">
+    <div class="auth-form-head">
+      <h2>创建验证账号</h2>
+      <p>只需要一个没注册过的邮箱。已有账号？<a to="/login" class="link">直接登录</a>。</p>
+    </div>
+    <form class="form-stack" novalidate="">
+      <!--v-if-->
+      <div class="field"><label class="field-label" for="register-name">昵称 <small>2–32 个字符</small></label><input id="re
+gister-name" class="input" type="text" name="nickname" maxlength="32" autocomplete="nickname" placeholder="例如：林舟" aria-
+invalid="false" data-testid="register-name">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-email">邮箱</label><input id="register-email" class="in
+put" type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-invalid="false" data-testid="reg
+ister-email">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-password">密码 <small>至少 8 位，含字母与数字</small></label><inp
+ut id="register-password" class="input" type="password" name="new-password" autocomplete="new-password" placeholder="设置
+一个未被公开过的密码" aria-invalid="false" data-testid="register-password">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-confirm">确认密码</label><input id="register-confirm" cla
+ss="input" type="password" name="confirm-password" autocomplete="new-password" placeholder="再输入一次" aria-invalid="false"
+ data-testid="register-confirm">
+        <!--v-if-->
+      </div><label class="checkbox-line"><input type="checkbox" data-testid="register-invite-toggle"> 我有管理员邀请码（仅演示 RBAC
+） </label>
+      <!--v-if--><button class="btn btn-primary btn-lg btn-block" type="submit" data-testid="register-submit">
+        <!--v-if--> 创建账号并进入工作台 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
+-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"></path>
+          <path d="m13 6 6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+    <div class="auth-switch"> 已有账号？<a to="/login" class="link">返回登录</a></div>
+  </section>
+</div>
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:5153:9
+ ❯ tests/frontend/register-page.spec.ts:76:33
+     74|     await wrapper.vm.$nextTick();
+     75|
+     76|     const pendingNote = wrapper.get('[data-testid="register-r2-note"]'…
+       |                                 ^
+     77|     expect(pendingNote).toContain("尚未确认");
+     78|     expect(pendingNote).toContain("保持隐藏");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/frontend/register-page.spec.ts > RegisterPage degraded-mode honesty > shows the full R2 explanation only a
+fter a confirmed full healthy response
+Error: Unable to get [data-testid="register-r2-note"] within: <div class="auth-page">
+  <aside class="auth-aside">
+    <div><svg class="brand-mark" width="42" height="42" viewBox="0 0 64 64" fill="none" role="img" aria-label="栈验台标志">
+        <rect width="64" height="64" rx="17" fill="#14201e"></rect>
+        <rect x="13" y="43" width="38" height="6" rx="3" fill="#ea6a2f"></rect>
+        <rect x="18" y="33" width="28" height="6" rx="3" fill="#f58a50"></rect>
+        <rect x="24" y="23" width="16" height="6" rx="3" fill="#ffc59f"></rect>
+        <circle cx="46" cy="18" r="6" fill="#f5f0e5"></circle>
+        <path d="M43.5 18.2 45.4 20l3.1-3.5" stroke="#14201e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin
+="round"></path>
+      </svg><span class="eyebrow" style="margin-top: 28px;">Register · Private by default</span>
+      <h1>从一条笔记开始，<br>验证整套栈。</h1>
+      <p>注册后你会得到独立的数据空间：笔记存在 D1，上传的图片和 PDF 存在私有 R2 桶，其他账号（包括管理员）读取时只会收到 404。</p>
+      <div class="auth-points">
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"></path>
+            <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path>
+            <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+          </svg><span>D1 外键与 owner_id 隔离每一条业务数据</span></div>
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+            <path d="m3 12 9 5 9-5"></path>
+            <path d="m3 16 9 5 9-5"></path>
+          </svg><span>R2 文件经签名会话鉴权，再由 Worker 流式返回</span></div>
+        <div class="auth-point"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
+e-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 7a4 4 0 1 1 3.5 4L20 13.5V17h-3.5v-2.5H14L10.5 18H7v-3.5L13 10"></path>
+            <path d="M16.5 7.5h.01"></path>
+
+ Test Files  3 failed | 7 passed (10)
+      Tests  4 failed | 28 passed (32)
+   Start at  18:09:57
+   Duration  919ms (transform 610ms, setup 0ms, import 1.45s, tests 159ms, environment 4.73s)
+
+          </svg><span>管理员邀请码只存在于 Worker Secret，不在前端构建产物中</span></div>
+      </div>
+    </div>
+    <div class="auth-aside-foot"><i></i> STACKPROBE / NEW OPERATOR</div>
+  </aside>
+  <section class="auth-form-panel">
+    <div class="auth-form-head">
+      <h2>创建验证账号</h2>
+      <p>只需要一个没注册过的邮箱。已有账号？<a to="/login" class="link">直接登录</a>。</p>
+    </div>
+    <form class="form-stack" novalidate="">
+      <!--v-if-->
+      <div class="field"><label class="field-label" for="register-name">昵称 <small>2–32 个字符</small></label><input id="re
+gister-name" class="input" type="text" name="nickname" maxlength="32" autocomplete="nickname" placeholder="例如：林舟" aria-
+invalid="false" data-testid="register-name">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-email">邮箱</label><input id="register-email" class="in
+put" type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-invalid="false" data-testid="reg
+ister-email">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-password">密码 <small>至少 8 位，含字母与数字</small></label><inp
+ut id="register-password" class="input" type="password" name="new-password" autocomplete="new-password" placeholder="设置
+一个未被公开过的密码" aria-invalid="false" data-testid="register-password">
+        <!--v-if-->
+      </div>
+      <div class="field"><label class="field-label" for="register-confirm">确认密码</label><input id="register-confirm" cla
+ss="input" type="password" name="confirm-password" autocomplete="new-password" placeholder="再输入一次" aria-invalid="false"
+ data-testid="register-confirm">
+        <!--v-if-->
+      </div><label class="checkbox-line"><input type="checkbox" data-testid="register-invite-toggle"> 我有管理员邀请码（仅演示 RBAC
+） </label>
+      <!--v-if--><button class="btn btn-primary btn-lg btn-block" type="submit" data-testid="register-submit">
+        <!--v-if--> 创建账号并进入工作台 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
+-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"></path>
+          <path d="m13 6 6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+    <div class="auth-switch"> 已有账号？<a to="/login" class="link">返回登录</a></div>
+  </section>
+</div>
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:5153:9
+ ❯ tests/frontend/register-page.spec.ts:97:20
+     95|     await flushPromises();
+     96|     await wrapper.vm.$nextTick();
+     97|     expect(wrapper.get('[data-testid="register-r2-note"]').text()).toC…
+       |                    ^
+     98|       "上传的图片和 PDF 存在私有 R2 桶",
+     99|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

@@ -1,0 +1,23 @@
+
+> cloudflare-fullstack-demo@1.0.0 test:frontend
+> vitest run -c vitest.frontend.config.ts
+
+
+ RUN  v4.1.12 D:/AIWork/cloudflare-fullstack-demo
+
+ ✓ tests/frontend/upload.spec.ts (2 tests) 3ms
+ ✓ tests/frontend/format.spec.ts (4 tests) 3ms
+ ✓ tests/frontend/http.spec.ts (6 tests) 7ms
+ ✓ tests/frontend/auth-store.spec.ts (3 tests) 6ms
+ ✓ tests/frontend/notes-store.spec.ts (3 tests) 12ms
+ ✓ tests/frontend/health-store.spec.ts (5 tests) 7ms
+ ✓ tests/frontend/app-header.spec.ts (2 tests) 28ms
+ ✓ tests/frontend/register-page.spec.ts (2 tests) 31ms
+ ✓ tests/frontend/admin-page.spec.ts (2 tests) 31ms
+ ✓ tests/frontend/files-page.spec.ts (3 tests) 45ms
+
+ Test Files  10 passed (10)
+      Tests  32 passed (32)
+   Start at  18:11:41
+   Duration  1.00s (transform 846ms, setup 0ms, import 1.83s, tests 173ms, environment 5.14s)
+

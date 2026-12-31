@@ -333,7 +333,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
 
     <div class="cover-facts" aria-label="核心事实">
       <div class="cfact"><small>Public endpoint</small><strong>workers.dev 已上线</strong><span>Cloudflare 托管，不依赖本机常驻</span></div>
-      <div class="cfact"><small>Verification</small><strong>27 + 26 + 14 本地全绿</strong><span>Worker 集成 · 前端单测 · 完整模式 E2E</span></div>
+      <div class="cfact"><small>Verification</small><strong>27 + 32 + 14 本地全绿</strong><span>Worker 集成 · 前端单测 · 完整模式 E2E</span></div>
       <div class="cfact"><small>Public acceptance</small><strong>11 + 13 公网全过</strong><span>API 冒烟 · 真实 Chrome E2E</span></div>
       <div class="cfact"><small>Hard blocker</small><strong>R2 订阅 / 付款方式</strong><span>开通页 $0/月，但需授权超额按量计费</span></div>
     </div>
@@ -556,13 +556,13 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
     <section id="evidence">
       <div class="sh">
         <div class="row"><span class="sec-no">04 / MEASURED EVIDENCE</span><span class="kicker">实测数据</span></div>
-        <h2>不靠感觉：<br>本地 53 项自动化，公网 24 项验收全部通过。</h2>
+        <h2>不靠感觉：<br>本地 59 项自动化，公网 24 项验收全部通过。</h2>
         <p>本地自动化测试在真实 workerd 运行时或 happy-dom 中执行；公网验收直接针对 <code>workers.dev</code> 上的最终版本。所有结果均落盘为 JSON / 日志，可复查。</p>
       </div>
 
       <div class="stat-grid">
         <div class="stat"><b>27<small>/27</small></b><span>Worker 集成测试</span><em>workerd 真绑定模拟</em></div>
-        <div class="stat"><b>26<small>/26</small></b><span>前端单元测试</span><em>Pinia · API · 组件</em></div>
+        <div class="stat"><b>32<small>/32</small></b><span>前端单元测试</span><em>Pinia · API · 组件</em></div>
         <div class="stat"><b>14<small>/14</small></b><span>本地完整模式 E2E</span><em>真实 Chrome · 1440/390</em></div>
         <div class="stat"><b>11<small>/11</small></b><span>公网 API 冒烟</span><em>Cloudflare 实际响应</em></div>
         <div class="stat"><b>13<small>/13</small></b><span>公网 Chrome E2E</span><em>降级模式 · 0 错误</em></div>
@@ -573,8 +573,8 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
         <table>
           <thead><tr><th>验证项</th><th>目标 / 运行环境</th><th>时间（UTC，2026-12-31）</th><th>结果</th><th>证据文件（仓库内）</th></tr></thead>
           <tbody>
-            <tr><td><strong>Worker 集成测试</strong></td><td>本地 workerd + D1/R2 模拟绑定（<code>npm test</code>）</td><td class="mono">09:43:19–09:43:26</td><td><span class="status-ok">27 / 27 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/31-final-local-tests.log" target="_blank" rel="noopener">31-final-local-tests.log</a></td></tr>
-            <tr><td><strong>前端单测</strong></td><td>happy-dom · 7 个测试文件（<code>npm test</code>）</td><td class="mono">09:43:25–09:43:26</td><td><span class="status-ok">26 / 26 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/31-final-local-tests.log" target="_blank" rel="noopener">31-final-local-tests.log</a></td></tr>
+            <tr><td><strong>Worker 集成测试</strong></td><td>本地 workerd + D1/R2 模拟绑定（<code>npm test</code>）</td><td class="mono">10:12:48–10:12:53</td><td><span class="status-ok">27 / 27 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/34-final-local-tests.log" target="_blank" rel="noopener">34-final-local-tests.log</a></td></tr>
+            <tr><td><strong>前端单测</strong></td><td>happy-dom · 10 个测试文件（<code>npm test</code>）</td><td class="mono">10:12:53–10:12:54</td><td><span class="status-ok">32 / 32 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/34-final-local-tests.log" target="_blank" rel="noopener">34-final-local-tests.log</a></td></tr>
             <tr><td><strong>本地完整模式 E2E</strong></td><td>Chrome · <code>http://localhost:5173</code> · <code>mode=full</code> · 本地 R2</td><td class="mono">{{E2E_LOCAL_START}}–{{E2E_LOCAL_END}}</td><td><span class="status-ok">14 / 14 通过 · 0 浏览器错误</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/e2e-result.json" target="_blank" rel="noopener">e2e-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/25-e2e-local-final.log" target="_blank" rel="noopener">日志</a></td></tr>
             <tr><td><strong>公网 API 冒烟</strong></td><td><code>{{URL_SHORT}}</code> · <code>mode=degraded</code></td><td class="mono">{{SMOKE_REMOTE_START}}–{{SMOKE_REMOTE_END}}</td><td><span class="status-ok">11 / 11 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/remote/remote-smoke-result.json" target="_blank" rel="noopener">remote-smoke-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/remote-smoke.log" target="_blank" rel="noopener">日志</a></td></tr>
             <tr><td><strong>公网 Chrome E2E</strong></td><td>Chrome · <code>{{URL_SHORT}}</code> · 桌面 1440 / 移动 390</td><td class="mono">{{E2E_REMOTE_START}}–{{E2E_REMOTE_END}}</td><td><span class="status-ok">13 / 13 通过 · 0 浏览器错误</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/remote/e2e-result.json" target="_blank" rel="noopener">e2e-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/remote-e2e.log" target="_blank" rel="noopener">日志</a></td></tr>
@@ -582,11 +582,11 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
           </tbody>
         </table>
       </div>
-      <p class="table-note">计数口径：Worker 27 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性/故障语义 2；前端 26 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 5、FilesPage fail-closed 组件 3。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言；降级目标额外验证健康检查延迟与 503 时上传入口全程不出现。</p>
+      <p class="table-note">计数口径：Worker 27 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性/故障语义 2；前端 32 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 5、FilesPage fail-closed 3、AppHeader 导航 2、RegisterPage 文案 2、AdminPage 指标 2。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言；降级目标额外验证健康检查延迟/503 与注册页、顶部导航、管理概览、文件柜的 R2 诚实文案。</p>
 
       <div class="callout good">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 12 4 4 10-10"/></svg>
-        <div><strong>二次复核加固（均有先红后绿测试）：</strong>完整模式缺少 <code>FILES</code> 或 R2 <code>head</code> 抛错时，<code>/api/health</code> 返回 <strong>503 · mode=full · storage=error</strong>，不会伪装成“健康降级”；上传/读取/删除把 R2 故障映射为通用 <strong>503 STORAGE_UNAVAILABLE</strong>（无内部信息、不新增孤立元数据、既有数据不丢），R2 故障期间 D1 元数据列表保持 200 可读。前端失败关闭：只在健康检查确认 <code>status=ok && mode=full && storage=ok</code> 后才渲染上传控件/文件输入/拖放区；健康检查进行中或 503 时只显示 <code>files-unavailable</code> 面板，绝不出现上传入口或“Cloudflare R2 在线”文案。</div>
+        <div><strong>二次复核加固（均有先红后绿测试）：</strong>完整模式缺少 <code>FILES</code> 或 R2 <code>head</code> 抛错时，<code>/api/health</code> 返回 <strong>503 · mode=full · storage=error</strong>，不会伪装成“健康降级”；上传/读取/删除把 R2 故障映射为通用 <strong>503 STORAGE_UNAVAILABLE</strong>（无内部信息、不新增孤立元数据、既有数据不丢），R2 故障期间 D1 元数据列表保持 200 可读。前端失败关闭：只在健康检查确认 <code>status=ok && mode=full && storage=ok</code> 后才渲染上传控件/文件输入/拖放区；健康检查进行中或 503 时只显示 <code>files-unavailable</code> 面板，绝不出现上传入口或“Cloudflare R2 在线”文案。注册页、顶部导航、管理概览同样按存储状态降级：注册页在未确认/降级时说明文件不可用，导航隐藏“文件/私有文件柜”入口，管理概览的文件与对象指标显示“已停用 / 未开通”占位而非真实 R2 指标。</div>
       </div>
 
       <h3 style="font:800 1.35rem/1.35 var(--serif);margin:28px 0 10px">公网冒烟逐项结果（全部真实命中 Cloudflare 边缘）</h3>
@@ -702,7 +702,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
           </tbody>
         </table>
       </div>
-      <p class="table-note">运行期检查：无 Express/Koa、无 Prisma/PostgreSQL/MySQL 驱动、无 bcrypt/argon2 原生模块、无 `fs` 持久化、无长驻 Node 进程、无第三方付费 API；Worker 包体积上传 231.21 KiB（gzip 56.78 KiB），低于 Workers Free 64 MiB 上限。</p>
+        <p class="table-note">运行期检查：无 Express/Koa、无 Prisma/PostgreSQL/MySQL 驱动、无 bcrypt/argon2 原生模块、无 `fs` 持久化、无长驻 Node 进程、无第三方付费 API；Worker 包体积上传 {{WORKER_UPLOAD}}（gzip {{WORKER_GZIP}}），低于 Workers Free 64 MiB 上限。</p>
 
       <div class="two" style="margin-top:16px">
         <div class="callout warn" style="margin-top:0;display:block">
@@ -784,7 +784,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>RBAC：</strong>客户端传来的 <code>role</code> 被忽略；管理员只能通过后端 Secret 邀请码获得；普通用户管理 API 403；管理员不能读他人笔记/文件（404）。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>CSRF：</strong>非安全方法校验 Origin 与请求同源；Cookie SameSite=Lax；错误内容类型/非法 JSON 被拒。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>上传（完整模式）：</strong>2 MiB 上限、MIME + 魔数双检、拒绝 SVG/HTML/可执行、随机对象键、私有 R2 仅经鉴权流式读取、写入 D1 失败补偿删除对象、每人 20 文件/25 MiB 配额。</span></li>
-            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>失败关闭与 R2 故障语义：</strong>健康检查仅确认 <code>status=ok · mode=full · storage=ok</code> 才展示上传入口；完整模式缺 <code>FILES</code> 或 R2 I/O 异常返回 503 与通用 JSON，不泄露内部信息、不回退成虚假的“健康降级”；R2 故障时上传/下载/删除不丢既有数据，D1 元数据列表仍可读。</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>失败关闭与 R2 故障语义：</strong>健康检查仅确认 <code>status=ok · mode=full · storage=ok</code> 才展示上传入口；完整模式缺 <code>FILES</code> 或 R2 I/O 异常返回 503 与通用 JSON，不泄露内部信息、不回退成虚假的“健康降级”；R2 故障时上传/下载/删除不丢既有数据，D1 元数据列表仍可读。降级/未确认时注册页不宣称 R2 可用、顶部导航隐藏文件入口、管理概览用“已停用/未开通”占位。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>响应头与日志：</strong>静态 CSP 等安全头实测存在；API 统一 no-store/nosniff/DENY；JSON 访问日志不含密码、Cookie、token、邀请码；内部异常不返回堆栈。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>秘密管理：</strong>生产 <code>ADMIN_INVITE_CODE</code> 是 Workers Secret（后台显示类型 secret_text，不显示值）；本机 <code>.dev.vars</code> 被忽略；仓库扫描无密钥。</span></li>
           </ul>
@@ -826,7 +826,7 @@ npm install
 Copy-Item .dev.vars.example .dev.vars
 <span class="c"># 编辑 .dev.vars：ADMIN_INVITE_CODE=足够长的随机值</span>
 npm run dev
-<span class="c"># 另开终端：53 项本地测试 + 完整模式 14 项浏览器 E2E</span>
+<span class="c"># 另开终端：59 项本地测试 + 完整模式 14 项浏览器 E2E</span>
 npm test
 npm run test:e2e</pre>
         </div>

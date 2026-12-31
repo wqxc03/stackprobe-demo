@@ -4,22 +4,36 @@ import { useRouter } from "vue-router";
 import { ApiError } from "../api/http";
 import { useAdminStore } from "../stores/admin";
 import { useAuthStore } from "../stores/auth";
+import { useHealthStore } from "../stores/health";
 import { formatBytes, formatDateTime, initials } from "../lib/format";
 import Icon from "../components/Icon.vue";
 import StatusPill from "../components/StatusPill.vue";
 
 const admin = useAdminStore();
 const auth = useAuthStore();
+const health = useHealthStore();
 const router = useRouter();
 
+const storageAvailable = computed(() => health.isStorageAvailable);
+const storagePending = computed(() => health.checkedAt === null || health.loading);
 const metrics = computed(() => {
   const totals = admin.overview?.totals;
+  const fileMetric = storageAvailable.value
+    ? { label: "私有文件", value: totals ? String(totals.files) : "—", unit: "个" }
+    : health.isDegraded
+      ? { label: "文件功能", value: "已停用", unit: "" }
+      : { label: "文件功能", value: storagePending.value ? "确认中" : "已隐藏", unit: "" };
+  const storageMetric = storageAvailable.value
+    ? { label: "R2 对象总大小", value: totals ? formatBytes(totals.storageBytes) : "—", unit: "" }
+    : health.isDegraded
+      ? { label: "R2 存储订阅", value: "未开通", unit: "" }
+      : { label: "R2 存储状态", value: storagePending.value ? "待确认" : "不可用", unit: "" };
   return [
     { key: "users", label: "注册用户", value: totals ? String(totals.users) : "—", unit: "人", icon: "users", tone: "" },
     { key: "admins", label: "管理员", value: totals ? String(totals.admins) : "—", unit: "人", icon: "shield", tone: "accent" },
     { key: "notes", label: "私有笔记", value: totals ? String(totals.notes) : "—", unit: "条", icon: "note", tone: "gold" },
-    { key: "files", label: "私有文件", value: totals ? String(totals.files) : "—", unit: "个", icon: "layers", tone: "blue" },
-    { key: "storage", label: "R2 对象总大小", value: totals ? formatBytes(totals.storageBytes) : "—", unit: "", icon: "hardDrive", tone: "" },
+    { key: "files", icon: "layers", tone: "blue", ...fileMetric },
+    { key: "storage", icon: "hardDrive", tone: "", ...storageMetric },
   ] as const;
 });
 
@@ -55,6 +69,12 @@ onMounted(loadOverview);
           </button>
         </div>
       </header>
+
+      <div v-if="!storageAvailable" class="degraded-inline-note" data-testid="admin-storage-note">
+        <Icon name="info" :size="16" />
+        <span v-if="health.isDegraded">当前为降级演示：R2 未开通，文件功能停用；文件与对象存储指标以“已停用 / 未开通”占位，不代表真实 R2 用量。</span>
+        <span v-else>尚未确认完整 R2 可用；文件与对象存储指标仅为占位，健康检查确认 mode=full 且 storage=ok 后才显示实际 R2 指标。</span>
+      </div>
 
       <div v-if="admin.error" class="form-alert" role="alert" data-testid="admin-error" style="margin-bottom: 16px">
         <Icon name="alert" :size="17" />

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-31T09:44:11.277Z",
+  "startedAt": "2026-12-31T10:13:29.444Z",
   "baseUrl": "http://localhost:5173",
   "targetMode": "full",
   "health": {
@@ -22,75 +22,75 @@
     {
       "name": "首页加载、实时健康探测与桌面布局",
       "ok": true,
-      "durationMs": 1251
+      "durationMs": 1181
     },
     {
       "name": "注册普通用户并进入笔记工作台",
       "ok": true,
-      "durationMs": 886
+      "durationMs": 845
     },
     {
       "name": "在笔记工作台创建第一条笔记并写入 D1",
       "ok": true,
-      "durationMs": 218
+      "durationMs": 216
     },
     {
       "name": "编辑笔记、刷新页面并从 D1 重新读取",
       "ok": true,
-      "durationMs": 998
+      "durationMs": 948
     },
     {
       "name": "创建第二条笔记并通过二次确认删除",
       "ok": true,
-      "durationMs": 222
+      "durationMs": 142
     },
     {
       "name": "私有文件柜：上传 PNG 与 PDF 到 R2，并显示缩略图",
       "ok": true,
-      "durationMs": 4371
+      "durationMs": 4278
     },
     {
       "name": "客户端预检拒绝 SVG，不发送上传请求且不改变文件列表",
       "ok": true,
-      "durationMs": 9
+      "durationMs": 7
     },
     {
       "name": "鉴权预览与下载：PNG 内容与上传文件逐字节一致",
       "ok": true,
-      "durationMs": 157
+      "durationMs": 143
     },
     {
       "name": "删除 PDF 文件，并刷新确认 PNG 对象仍持久化可读",
       "ok": true,
-      "durationMs": 762
+      "durationMs": 731
     },
     {
       "name": "权限边界：普通用户调用管理员 API 得到 403，匿名调用笔记 API 得到 401",
       "ok": true,
-      "durationMs": 60
+      "durationMs": 51
     },
     {
       "name": "前端路由守卫：普通用户直达 /admin 被送回总览并提示无权限",
       "ok": true,
-      "durationMs": 1348
+      "durationMs": 1300
     },
     {
       "name": "登出撤销会话，受保护路由跳转登录；重新登录后笔记仍在",
       "ok": true,
-      "durationMs": 1147
+      "durationMs": 1050
     },
     {
       "name": "移动端 390×844：首页、笔记、文件均无横向溢出且状态清晰",
       "ok": true,
-      "durationMs": 3695
+      "durationMs": 3362
     },
     {
       "name": "管理员邀请码注册、RBAC 导航、管理概览指标与最近用户",
       "ok": true,
-      "durationMs": 4952
+      "durationMs": 4771
     }
   ],
   "browserErrors": [],
   "ok": true,
-  "finishedAt": "2026-12-31T09:44:31.733Z"
+  "finishedAt": "2026-12-31T10:13:48.768Z"
 }

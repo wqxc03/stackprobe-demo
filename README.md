@@ -23,7 +23,7 @@
 | R2 上传 / 预览 / 下载 / 删除 / 配额 / 魔数 | 通过（本地 R2 模拟绑定） | **未启用：503 `STORAGE_UNAVAILABLE`** |
 | `GET /api/health` | `mode=full, status=ok, storage=ok` | `mode=degraded, status=degraded, storage=disabled` |
 
-自动化结果：Worker 集成测试 **27/27**、前端单测 **26/26**、本地完整模式浏览器 E2E **14/14**、远程 API 冒烟 **11/11**、远程浏览器 E2E **13/13**。证据在 [`docs/evidence/`](docs/evidence/)。
+自动化结果：Worker 集成测试 **27/27**、前端单测 **32/32**、本地完整模式浏览器 E2E **14/14**、远程 API 冒烟 **11/11**、远程浏览器 E2E **13/13**。证据在 [`docs/evidence/`](docs/evidence/)。
 
 > 公网演示的浏览器测试使用了本机 Clash 代理 + [`scripts/doh-tunnel.mjs`](scripts/doh-tunnel.mjs)：本机系统 DNS 将 `*.workers.dev` 污染成了无关 IP，直连 Chrome 会报 `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`。该脚本只做本机验证（DoH 解析真实 Cloudflare IP，再经已有本地代理 CONNECT），不参与应用运行，也不会修改系统设置。普通公网环境或开启代理远程 DNS 的浏览器可直接访问。
 
@@ -132,14 +132,14 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
 | `npm run dev` | 本地完整模式（Vite + Cloudflare Vite plugin；本地 D1 migration + 本地 R2 模拟） |
 | `npm run build` | `typecheck` + `vite build`，输出 `dist/worker` 与 `dist/client` |
 | `npm run preview` | 构建后预览构建产物 |
-| `npm test` | Worker 集成测试（27）+ 前端单测（26） |
+| `npm test` | Worker 集成测试（27）+ 前端单测（32） |
 | `npm run test:e2e` | 真实 Chrome E2E；自动读取目标 `/api/health` 的 `mode`，适配完整/降级两种目标 |
 | `npm run smoke:remote` | 远程 API 冒烟（需环境变量 `BASE_URL`、`ADMIN_INVITE_CODE`） |
 | `npm run db:migrate:local` / `db:migrate:remote` | 应用 D1 SQL migrations |
 | `npm run deploy` | **当前降级公网部署**：build → 远程 migration → `wrangler deploy --config wrangler.degraded.jsonc` |
 | `npm run deploy:full` | **R2 激活并建桶后的完整版切换**：build → 远程 migration → `wrangler deploy`（完整 `wrangler.jsonc`） |
 
-> E2E / 冒烟脚本需要 `ADMIN_INVITE_CODE`：本地 E2E 自动从被 `.gitignore` 排除的 `.dev.vars` 读取；远程运行请只通过进程环境变量传入，不要写进仓库或报告。`.dev.vars` 与 `.wrangler/`、`dist/`、`node_modules/` 均已忽略。
+> E2E / 冒烟脚本需要 `ADMIN_INVITE_CODE`：本地 E2E 自动从被 `.gitignore` 排除的 `.dev.vars` 读取；**远程运行必须通过进程环境变量传入生产 Worker Secret**。本项目部署时单独生成的生产 Secret 与仓库内本地 `.dev.vars` 的值**不同**（生产值仅保存在部署者本机仓库外，不在本仓库/报告/日志中）；不要把本地 `.dev.vars` 的值当成生产邀请码。`.dev.vars` 与 `.wrangler/`、`dist/`、`node_modules/` 均已忽略。
 
 ---
 
@@ -160,6 +160,7 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
   - 完整模式（未设置 `STORAGE_MODE=degraded`）如果缺少 `FILES` 绑定或 R2 `head` 抛错，`/api/health` 返回 HTTP 503、`mode: "full"`、`status: "degraded"`、`checks.storage: "error"`——不会把配置错误/故障伪装成“健康降级”；已登录文件上传/读取/删除返回结构化 503 `STORAGE_UNAVAILABLE`，不泄露内部错误，也不新增孤立元数据。
   - R2 I/O 故障期间，`GET /api/files` 的 D1 元数据列表仍返回 200（便于排查/恢复与保持数据可见），但上传、下载、删除均 503，原元数据与对象保持不变等待重试；这是有测试锁定的显式取舍。
   - 前端只有在健康检查明确确认 `status=ok && mode=full && checks.database=ok && checks.storage=ok` 后才渲染上传控件、文件输入与文件拖放区；健康检查进行中、失败、完整模式存储异常时显示 `files-unavailable` 说明面板，不出现上传入口或“Cloudflare R2 在线/正常”文案。
+  - 注册页、顶部导航、管理概览同样按存储状态降级：注册页在未确认或降级时明确说明文件上传/下载不可用（不宣称上传到 R2），顶部导航隐藏“文件/私有文件柜”入口，管理概览的文件与对象存储指标显示“已停用 / 未开通”占位而非真实 R2 用量。这些表面均有组件测试与公网 E2E 断言。
 
 ### 5.2 激活 R2 后的完整模式
 
@@ -176,7 +177,7 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
 4. 验证：
    ```powershell
    $env:BASE_URL="https://stackprobe-demo.stackprobe.workers.dev"
-   $env:ADMIN_INVITE_CODE="<你的 Worker Secret，仅在当前进程设置>"
+   $env:ADMIN_INVITE_CODE="<生产 Worker Secret，仅在当前进程设置；不是本地 .dev.vars 的值>"
    # 如本机 DNS 污染，先启动 scripts/doh-tunnel.mjs 并设置代理环境变量
    npm run smoke:remote
    ```
@@ -250,7 +251,7 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
 
 ```powershell
 # 1) 本地完整模式自动化
-npm test                  # Worker 27 + 前端 26
+npm test                  # Worker 27 + 前端 32
 npm run typecheck
 npm run build
 npm run dev               # 另一个终端
@@ -268,11 +269,13 @@ npm run deploy
 Get-Content .dev.vars | Where-Object { $_ -match '^ADMIN_INVITE_CODE=' } | ForEach-Object { ($_ -split '=',2)[1] } | npx wrangler secret put ADMIN_INVITE_CODE
 ```
 
+> 上面是全新环境设置 Secret 的示例。本项目当前已部署的 Worker 的生产 `ADMIN_INVITE_CODE` 是在部署时另行随机生成并存放在仓库外备份的独立值，**不等于**本地 `.dev.vars`；远程冒烟/E2E 已用该生产值通过环境变量验证（本地 `.dev.vars` 值只对本地环境有效）。
+
 远程验证（在 DNS 污染网络本机，先另开终端运行 `scripts/doh-tunnel.mjs`，详见脚本头部注释）：
 
 ```powershell
 $env:BASE_URL="https://stackprobe-demo.stackprobe.workers.dev"
-$env:ADMIN_INVITE_CODE="<仅通过环境变量传入的邀请码>"
+$env:ADMIN_INVITE_CODE="<仅通过环境变量传入的生产 Worker Secret；不是本地 .dev.vars 的值>"
 $env:NODE_USE_ENV_PROXY="1"; $env:HTTPS_PROXY="http://127.0.0.1:8788"; $env:HTTP_PROXY="http://127.0.0.1:8788"
 $env:SMOKE_RESULT_PATH="docs/evidence/remote/remote-smoke-result.json"
 npm run smoke:remote
@@ -285,9 +288,9 @@ npm run test:e2e
 测试覆盖：
 
 - Worker 27：health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性与故障语义 2。
-- 前端 26：http 6、format 4、upload 2、auth store 3、notes store 3、health store 5、FilesPage fail-closed 组件 3。
+- 前端 32：http 6、format 4、upload 2、auth store 3、notes store 3、health store 5、FilesPage fail-closed 3、AppHeader 导航 2、RegisterPage 文案 2、AdminPage 指标 2。
 - 本地 E2E 14：完整 R2 上传预览下载删除、笔记、RBAC、路由守卫、移动端。
-- 远程 smoke 11 + E2E 13：真实部署的认证、D1 持久化、越权 404、RBAC 403、降级 401/503、健康检查延迟/503 时文件入口 fail-closed（不渲染 file-input / file-pick-btn / dropzone，也不显示 Cloudflare R2 文案）、静态 SPA 深链与安全头、移动端无横向溢出。
+- 远程 smoke 11 + E2E 13：真实部署的认证、D1 持久化、越权 404、RBAC 403、降级 401/503、注册页不宣称 R2 可用、顶部导航隐藏文件入口、健康检查延迟/503 时文件入口 fail-closed（不渲染 file-input / file-pick-btn / dropzone，也不显示 Cloudflare R2 文案）、管理概览文件/存储占位、静态 SPA 深链与安全头、移动端无横向溢出。
 
 ---
 

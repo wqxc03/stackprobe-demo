@@ -198,6 +198,14 @@ try {
   await step("注册普通用户并进入笔记工作台", async () => {
     await page.getByTestId("hero-primary").click();
     await page.waitForURL((url) => url.pathname === "/register");
+    await page.getByTestId("register-r2-note").waitFor();
+    if (degraded) {
+      const registerBody = await page.locator("body").innerText();
+      assert.equal(registerBody.includes("上传的图片和 PDF 存在私有 R2 桶"), false);
+      assert.equal(registerBody.includes("R2 文件经签名会话鉴权"), false);
+      assert.ok(registerBody.includes("文件上传与下载暂不可用"));
+      assert.ok(registerBody.includes("公网文件功能当前停用"));
+    }
     await page.getByTestId("register-name").fill(normalUser.name);
     await page.getByTestId("register-email").fill(normalUser.email);
     await page.getByTestId("register-password").fill(normalUser.password);
@@ -267,7 +275,12 @@ try {
 
   if (degraded) {
     await step("降级文件柜：显示 R2 未开通说明，且不渲染上传控件或文件输入", async () => {
-      await page.getByRole("link", { name: "文件", exact: true }).click();
+      assert.equal(
+        await page.getByRole("link", { name: "文件", exact: true }).count(),
+        0,
+        "degraded header must not expose an active 文件 link",
+      );
+      await page.goto(`${baseUrl}/files`, { waitUntil: "networkidle" });
       await page.waitForURL((url) => url.pathname === "/files");
       await page.getByRole("heading", { name: "私有文件柜" }).waitFor();
       const panel = page.getByTestId("files-degraded");
@@ -593,6 +606,14 @@ try {
       await adminPage.getByRole("link", { name: /管理概览/ }).click();
       await adminPage.waitForURL((url) => url.pathname === "/admin");
       await adminPage.getByRole("heading", { name: "管理概览" }).waitFor();
+      if (degraded) {
+        await adminPage.getByTestId("admin-storage-note").waitFor();
+        const adminBody = await adminPage.locator("body").innerText();
+        assert.equal(adminBody.includes("R2 对象总大小"), false);
+        assert.ok(adminBody.includes("降级演示"));
+        assert.ok((await adminPage.getByTestId("admin-metric-files").innerText()).includes("已停用"));
+        assert.ok((await adminPage.getByTestId("admin-metric-storage").innerText()).includes("未开通"));
+      }
       const usersMetric = adminPage.getByTestId("admin-metric-users");
       await usersMetric.waitFor();
       const usersText = await usersMetric.locator(".metric-value").innerText();

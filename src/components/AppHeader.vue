@@ -2,12 +2,14 @@
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import { useHealthStore } from "../stores/health";
 import { useToastStore } from "../stores/toast";
 import { errorMessage, initials } from "../lib/format";
 import BrandMark from "./BrandMark.vue";
 import Icon from "./Icon.vue";
 
 const auth = useAuthStore();
+const health = useHealthStore();
 const toast = useToastStore();
 const route = useRoute();
 const router = useRouter();
@@ -53,7 +55,7 @@ async function handleLogout(): Promise<void> {
       <nav class="nav-links desktop-nav" aria-label="主导航">
         <RouterLink to="/" class="nav-link" active-class="" exact-active-class="router-link-active">总览</RouterLink>
         <RouterLink v-if="auth.isAuthenticated" to="/notes" class="nav-link">笔记</RouterLink>
-        <RouterLink v-if="auth.isAuthenticated" to="/files" class="nav-link">文件</RouterLink>
+        <RouterLink v-if="auth.isAuthenticated && health.isStorageAvailable" to="/files" class="nav-link">文件</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/admin" class="nav-link">
           管理概览 <i class="nav-dot" aria-hidden="true"></i>
         </RouterLink>
@@ -96,7 +98,7 @@ async function handleLogout(): Promise<void> {
       <nav v-if="mobileOpen" id="mobile-nav" class="mobile-panel" aria-label="移动导航">
         <RouterLink to="/" class="nav-link">总览</RouterLink>
         <RouterLink v-if="auth.isAuthenticated" to="/notes" class="nav-link">笔记工作台</RouterLink>
-        <RouterLink v-if="auth.isAuthenticated" to="/files" class="nav-link">私有文件柜</RouterLink>
+        <RouterLink v-if="auth.isAuthenticated && health.isStorageAvailable" to="/files" class="nav-link">私有文件柜</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/admin" class="nav-link">管理概览</RouterLink>
         <div class="mobile-panel-actions">
           <template v-if="auth.isAuthenticated">

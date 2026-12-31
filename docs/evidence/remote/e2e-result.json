@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-31T09:47:17.625Z",
+  "startedAt": "2026-12-31T10:16:04.853Z",
   "baseUrl": "https://stackprobe-demo.stackprobe.workers.dev",
   "targetMode": "degraded",
   "health": {
@@ -22,70 +22,70 @@
     {
       "name": "首页加载、实时健康探测与桌面布局",
       "ok": true,
-      "durationMs": 2045
+      "durationMs": 2059
     },
     {
       "name": "注册普通用户并进入笔记工作台",
       "ok": true,
-      "durationMs": 1300
+      "durationMs": 2223
     },
     {
       "name": "在笔记工作台创建第一条笔记并写入 D1",
       "ok": true,
-      "durationMs": 997
+      "durationMs": 507
     },
     {
       "name": "编辑笔记、刷新页面并从 D1 重新读取",
       "ok": true,
-      "durationMs": 1659
+      "durationMs": 1556
     },
     {
       "name": "创建第二条笔记并通过二次确认删除",
       "ok": true,
-      "durationMs": 508
+      "durationMs": 471
     },
     {
       "name": "降级文件柜：显示 R2 未开通说明，且不渲染上传控件或文件输入",
       "ok": true,
-      "durationMs": 3855
+      "durationMs": 1459
     },
     {
       "name": "降级文件 API：匿名 401；已登录 GET/POST/DELETE 均为 503 STORAGE_UNAVAILABLE",
       "ok": true,
-      "durationMs": 3205
+      "durationMs": 3384
     },
     {
       "name": "降级目标下健康检查延迟/503时，文件柜入口始终 fail-closed",
       "ok": true,
-      "durationMs": 3465
+      "durationMs": 2199
     },
     {
       "name": "权限边界：普通用户调用管理员 API 得到 403，匿名调用笔记 API 得到 401",
       "ok": true,
-      "durationMs": 1087
+      "durationMs": 1896
     },
     {
       "name": "前端路由守卫：普通用户直达 /admin 被送回总览并提示无权限",
       "ok": true,
-      "durationMs": 2095
+      "durationMs": 2078
     },
     {
       "name": "登出撤销会话，受保护路由跳转登录；重新登录后笔记仍在",
       "ok": true,
-      "durationMs": 3123
+      "durationMs": 2962
     },
     {
       "name": "移动端 390×844：首页、笔记、文件均无横向溢出且状态清晰",
       "ok": true,
-      "durationMs": 6158
+      "durationMs": 6487
     },
     {
       "name": "管理员邀请码注册、RBAC 导航、管理概览指标与最近用户",
       "ok": true,
-      "durationMs": 7398
+      "durationMs": 8384
     }
   ],
   "browserErrors": [],
   "ok": true,
-  "finishedAt": "2026-12-31T09:47:54.900Z"
+  "finishedAt": "2026-12-31T10:16:40.799Z"
 }
