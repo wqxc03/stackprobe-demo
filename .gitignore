@@ -16,6 +16,7 @@ test-results/
 
 # Local logs and test artifacts
 *.log
+!docs/evidence/**/*.log
 *.tmp
 .tmp/
 docs/evidence/raw/
