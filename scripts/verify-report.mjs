@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright-core";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const reportPath = path.resolve(
+  root,
+  process.env.REPORT_FILE || "../StackProbe-Cloudflare-可行性报告-20261231.html",
+);
+const shotDir = path.resolve(root, process.env.REPORT_SHOT_DIR || "docs/evidence/report-preview");
+fs.mkdirSync(shotDir, { recursive: true });
+
+const chromePath = [
+  process.env.CHROME_PATH,
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "/usr/bin/google-chrome",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+].filter(Boolean).find((candidate) => fs.existsSync(candidate));
+assert.ok(chromePath, "Chrome/Edge not found for report rendering check");
+
+const browser = await chromium.launch({ headless: true, executablePath: chromePath });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: "zh-CN" });
+const page = await context.newPage();
+const consoleErrors = [];
+const pageErrors = [];
+const externalRequests = [];
+page.on("console", (message) => {
+  if (message.type() === "error") consoleErrors.push(message.text());
+});
+page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("request", (request) => {
+  const url = request.url();
+  if (!url.startsWith("file:") && !url.startsWith("data:")) externalRequests.push(url);
+});
+
+try {
+  await page.goto(pathToFileURL(reportPath).href, { waitUntil: "load" });
+  await page.waitForFunction(() => {
+    const images = [...document.images];
+    return images.length > 0 && images.every((image) => image.complete);
+  });
+
+  const facts = await page.evaluate(() => {
+    const text = document.body.innerText;
+    const brokenImages = [...document.images]
+      .filter((image) => !image.complete || image.naturalWidth === 0)
+      .map((image) => image.getAttribute("alt"));
+    const unresolvedAnchors = [...document.querySelectorAll('a[href^="#"]')]
+      .map((anchor) => anchor.getAttribute("href"))
+      .filter((href) => href && !document.querySelector(href));
+    const nonDataImages = [...document.images]
+      .map((image) => image.getAttribute("src") || "")
+      .filter((src) => !src.startsWith("data:image/"));
+    return {
+      title: document.title,
+      h1: document.querySelector("h1")?.textContent?.trim(),
+      images: document.images.length,
+      brokenImages,
+      unresolvedAnchors,
+      nonDataImages,
+      sections: document.querySelectorAll("article > section").length,
+      placeholdersLeft: /\{\{[^}]+\}\}/.test(text),
+      missingKeyPhrases: [
+        "可行——但当前不是",
+        "503 STORAGE_UNAVAILABLE",
+        "激活 R2 后切换",
+        "25 / 25",
+        "22 / 22",
+        "11 / 11",
+        "12 / 12",
+        "https://stackprobe-demo.stackprobe.workers.dev",
+        "wqxc03/stackprobe-demo",
+        "100,000 请求/天",
+        "Class A",
+      ].filter((phrase) => !text.includes(phrase)),
+      externalLinks: [...document.querySelectorAll('a[href^="http"]')].map((a) => a.href),
+      scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      viewportWidth: window.innerWidth,
+    };
+  });
+
+  assert.equal(facts.brokenImages.length, 0, `broken embedded images: ${facts.brokenImages.join(", ")}`);
+  assert.equal(facts.nonDataImages.length, 0, `non-embedded image sources: ${facts.nonDataImages.join(", ")}`);
+  assert.equal(facts.unresolvedAnchors.length, 0, `unresolved anchors: ${facts.unresolvedAnchors.join(", ")}`);
+  assert.equal(facts.placeholdersLeft, false, "unresolved placeholders remain in report");
+  assert.deepEqual(facts.missingKeyPhrases, []);
+  assert.equal(facts.sections, 10);
+  assert.ok(facts.images >= 7, `expected 7 embedded screenshots, got ${facts.images}`);
+  assert.ok(facts.scrollWidth <= facts.viewportWidth + 1, `desktop report overflows: ${facts.scrollWidth} > ${facts.viewportWidth}`);
+  assert.deepEqual(consoleErrors, []);
+  assert.deepEqual(pageErrors, []);
+  assert.deepEqual(externalRequests, [], `report should not fetch external resources at load: ${externalRequests.join(", ")}`);
+
+  await page.locator("#top").screenshot({ path: path.join(shotDir, "report-cover.png") });
+  await page.locator("#architecture").screenshot({ path: path.join(shotDir, "report-architecture.png") });
+  await page.locator("#evidence").screenshot({ path: path.join(shotDir, "report-evidence.png") });
+  await page.locator("#screens").screenshot({ path: path.join(shotDir, "report-screens.png") });
+  await page.locator("#costs").screenshot({ path: path.join(shotDir, "report-costs.png") });
+  await page.locator("#verdict").screenshot({ path: path.join(shotDir, "report-verdict.png") });
+
+  // Mobile readability / no horizontal overflow of the standalone report.
+  const mobile = await context.newPage();
+  const mobileErrors = [];
+  mobile.on("pageerror", (error) => mobileErrors.push(error.message));
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.goto(pathToFileURL(reportPath).href, { waitUntil: "load" });
+  const mobileWidths = await mobile.evaluate(() => ({
+    scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    viewportWidth: window.innerWidth,
+  }));
+  assert.ok(mobileWidths.scrollWidth <= mobileWidths.viewportWidth + 1, `mobile report overflows: ${JSON.stringify(mobileWidths)}`);
+  assert.deepEqual(mobileErrors, []);
+  await mobile.screenshot({ path: path.join(shotDir, "report-mobile-top.png") });
+  await mobile.close();
+
+  console.log(JSON.stringify({
+    ok: true,
+    reportPath,
+    title: facts.title,
+    h1: facts.h1,
+    embeddedImages: facts.images,
+    sections: facts.sections,
+    externalLinks: facts.externalLinks.length,
+    externalRequestsAtLoad: externalRequests.length,
+    consoleErrors: consoleErrors.length,
+    pageErrors: pageErrors.length,
+    htmlBytes: fs.statSync(reportPath).size,
+    screenshots: fs.readdirSync(shotDir).filter((name) => name.endsWith(".png")),
+  }, null, 2));
+} finally {
+  await browser.close();
+}

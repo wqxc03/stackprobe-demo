@@ -1,0 +1,47 @@
+{
+  "name": "cloudflare-fullstack-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vue 3 + Hono full-stack verification demo on Cloudflare Workers with D1 and R2.",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "npm run db:migrate:local && vite dev",
+    "build": "npm run typecheck && vite build",
+    "preview": "npm run build && vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.node.json",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote --force",
+    "test": "npm run test:worker && npm run test:frontend",
+    "test:worker": "vitest run -c vitest.worker.config.ts",
+    "test:frontend": "vitest run -c vitest.frontend.config.ts",
+    "test:e2e": "node scripts/e2e.mjs",
+    "smoke:remote": "node scripts/smoke-remote.mjs",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote --force && wrangler deploy --config wrangler.degraded.jsonc",
+    "deploy:full": "npm run build && wrangler d1 migrations apply DB --remote --force && wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "5.0.7",
+    "@vue/devtools-api": "8.2.1",
+    "pinia": "4.1.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.4",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/test-utils": "2.6.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "4.1.12",
+    "vue-tsc": "3.4.5",
+    "wrangler": "4.177.0"
+  }
+}

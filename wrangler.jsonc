@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "stackprobe-demo",
+  "compatibility_date": "2026-12-31",
+  "main": "./worker/index.ts",
+  "upload_source_maps": true,
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stackprobe-db",
+      "database_id": "d6fed9b0-7731-47ba-88f6-5f8596e9b0ff",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "stackprobe-demo-files"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "MAX_UPLOAD_BYTES": "2097152",
+    "MAX_FILES_PER_USER": "20",
+    "MAX_STORAGE_PER_USER_BYTES": "26214400"
+  }
+}

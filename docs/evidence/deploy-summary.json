@@ -1,0 +1,19 @@
+{
+  "project": "stackprobe-demo",
+  "url": "https://stackprobe-demo.stackprobe.workers.dev",
+  "repo": "https://github.com/wqxc03/stackprobe-demo",
+  "deployedOn": "2026-12-31",
+  "versionId": "a28e7f59-d98a-419c-a339-21329cb48124",
+  "mode": "degraded",
+  "storageMode": "degraded",
+  "r2Activated": false,
+  "r2BindingMounted": false,
+  "adminInviteSecretConfigured": true,
+  "workerStartupMs": 16,
+  "workerUpload": "231.21 KiB",
+  "workerUploadGzip": "56.78 KiB",
+  "staticAssetsRead": 15,
+  "workersDevSubdomain": "stackprobe.workers.dev",
+  "d1DatabaseName": "stackprobe-db",
+  "d1MigrationsApplied": ["0001_init.sql"]
+}

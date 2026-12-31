@@ -1,0 +1,96 @@
+{
+  "startedAt": "2026-12-31T08:50:25.249Z",
+  "baseUrl": "http://localhost:5173",
+  "targetMode": "full",
+  "health": {
+    "status": "ok",
+    "mode": "full",
+    "environment": "production",
+    "runtime": "Cloudflare-Workers",
+    "checks": {
+      "database": "ok",
+      "storage": "ok"
+    },
+    "limits": {
+      "maxUploadBytes": 2097152,
+      "maxFilesPerUser": 20,
+      "maxStoragePerUserBytes": 26214400
+    }
+  },
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "checks": [
+    {
+      "name": "首页加载、实时健康探测与桌面布局",
+      "ok": true,
+      "durationMs": 1215
+    },
+    {
+      "name": "注册普通用户并进入笔记工作台",
+      "ok": true,
+      "durationMs": 861
+    },
+    {
+      "name": "在笔记工作台创建第一条笔记并写入 D1",
+      "ok": true,
+      "durationMs": 222
+    },
+    {
+      "name": "编辑笔记、刷新页面并从 D1 重新读取",
+      "ok": true,
+      "durationMs": 957
+    },
+    {
+      "name": "创建第二条笔记并通过二次确认删除",
+      "ok": true,
+      "durationMs": 158
+    },
+    {
+      "name": "私有文件柜：上传 PNG 与 PDF 到 R2，并显示缩略图",
+      "ok": true,
+      "durationMs": 4295
+    },
+    {
+      "name": "客户端预检拒绝 SVG，不发送上传请求且不改变文件列表",
+      "ok": true,
+      "durationMs": 8
+    },
+    {
+      "name": "鉴权预览与下载：PNG 内容与上传文件逐字节一致",
+      "ok": true,
+      "durationMs": 160
+    },
+    {
+      "name": "删除 PDF 文件，并刷新确认 PNG 对象仍持久化可读",
+      "ok": true,
+      "durationMs": 758
+    },
+    {
+      "name": "权限边界：普通用户调用管理员 API 得到 403，匿名调用笔记 API 得到 401",
+      "ok": true,
+      "durationMs": 50
+    },
+    {
+      "name": "前端路由守卫：普通用户直达 /admin 被送回总览并提示无权限",
+      "ok": true,
+      "durationMs": 1337
+    },
+    {
+      "name": "登出撤销会话，受保护路由跳转登录；重新登录后笔记仍在",
+      "ok": true,
+      "durationMs": 1086
+    },
+    {
+      "name": "移动端 390×844：首页、笔记、文件均无横向溢出且状态清晰",
+      "ok": true,
+      "durationMs": 3417
+    },
+    {
+      "name": "管理员邀请码注册、RBAC 导航、管理概览指标与最近用户",
+      "ok": true,
+      "durationMs": 4829
+    }
+  ],
+  "browserErrors": [],
+  "ok": true,
+  "finishedAt": "2026-12-31T08:50:44.950Z"
+}

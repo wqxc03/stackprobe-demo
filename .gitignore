@@ -1,0 +1,28 @@
+# Dependencies and local build output
+node_modules/
+dist/
+.wrangler/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Local secrets and environment files
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.dev.vars.example
+
+# Local logs and test artifacts
+*.log
+*.tmp
+.tmp/
+docs/evidence/raw/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
