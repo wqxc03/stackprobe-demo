@@ -1,0 +1,1060 @@
+
+> cloudflare-fullstack-demo@1.0.0 test:worker
+> vitest run -c vitest.worker.config.ts
+
+
+ RUN  v4.1.12 D:/AIWork/cloudflare-fullstack-demo
+
+stdout | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > reports HTTP 200, mode=degraded, D1 ok and storage disabled
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.313Z","requestId":"235ed137-8a07-409f-ab84-c5da99cd8e19","method":"GET","path":"/api/health","status":200,"durationMs":3,"userId":null}
+
+stdout | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > reports a missing FILES binding in full mode as a 503 storage error instead of healthy degraded mode, while blocking files and keeping notes
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.314Z","requestId":"11b6308f-520c-4192-a866-0897d85d63f7","method":"GET","path":"/api/health","status":200,"durationMs":4,"userId":null}
+
+node.exe : stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+所在位置 行:1 字符: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\yyj\AppData\Roaming\np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/... notes endpoint:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.313Z","requestId":"6504e8ee-6fc2-4ed8-b3e0-116dfb7
+fb849","method":"GET","path":"/api/notes","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.369Z","requestId":"6504e8ee-6fc2-4ed8-b3e0-116d
+fb7fb849","method":"GET","path":"/api/notes","status":401,"durationMs":56,"userId":null}
+
+stderr | tests/worker/admin.spec.ts > GET /api/admin/overview > returns 401 anonymously and 403 for a normal authentica
+ted user
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.321Z","requestId":"cd8aa7f3-ebc8-4d98-a05e-8aa8e87
+36cd0","method":"GET","path":"/api/admin/overview","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/admin.spec.ts > GET /api/admin/overview > returns 401 anonymously and 403 for a normal authentica
+ted user
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.374Z","requestId":"cd8aa7f3-ebc8-4d98-a05e-8aa8
+e8736cd0","method":"GET","path":"/api/admin/overview","status":401,"durationMs":54,"userId":null}
+
+stdout | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even when an R2 binding is present but mode is degraded
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.318Z","requestId":"409068c0-74b4-4f0b-8800-80e8368cfa0d","method":"GET","path":"/api/health","status":200,"durationMs":2,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.323Z","requestId":"a55896c1-7cb4-411a-a550-12d70d1
+bfe6e","method":"GET","path":"/api/files","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stdout | tests/worker/health.spec.ts > GET /api/health > reports the Workers runtime, D1 and R2 binding health
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.332Z","requestId":"c82025f7-2b49-4094-8329-5aec9f054072","method":"GET","path":"/api/health","status":200,"durationMs":22,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.374Z","requestId":"a55896c1-7cb4-411a-a550-12d7
+0d1bfe6e","method":"GET","path":"/api/files","status":401,"durationMs":52,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.372Z","requestId":"4f7d636d-e2ab-404f-b100-922ec91
+8c879","method":"POST","path":"/api/notes","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.373Z","requestId":"4f7d636d-e2ab-404f-b100-922e
+c918c879","method":"POST","path":"/api/notes","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.374Z","requestId":"5fe07b5d-ff59-441a-ba4b-d924da3
+1b65c","method":"GET","path":"/api/notes/not-a-real-id","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.375Z","requestId":"5fe07b5d-ff59-441a-ba4b-d924
+da31b65c","method":"GET","path":"/api/notes/not-a-real-id","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.376Z","requestId":"70c90a2c-7927-4581-ae0c-a169b9c
+06e22","method":"PATCH","path":"/api/notes/not-a-real-id","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.376Z","requestId":"70c90a2c-7927-4581-ae0c-a169
+b9c06e22","method":"PATCH","path":"/api/notes/not-a-real-id","status":401,"durationMs":0,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.377Z","requestId":"13de277c-243c-4fdf-be16-89b978e
+0fe14","method":"DELETE","path":"/api/notes/not-a-real-id","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > requires authentication for every notes endpoint
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.379Z","requestId":"13de277c-243c-4fdf-be16-89b9
+78e0fe14","method":"DELETE","path":"/api/notes/not-a-real-id","status":401,"durationMs":2,"userId":null}
+
+stderr | tests/worker/health.spec.ts > GET /api/health > returns a structured JSON 404 for an unknown API route
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.387Z","requestId":"d588bfe0-877a-4601-8907-dc0e
+6a96b8a6","method":"GET","path":"/api/does-not-exist","status":404,"durationMs":0,"userId":null}
+
+ ✓ tests/worker/health.spec.ts (2 tests) 88ms
+stdout | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even when an R2 binding is present but mode is degraded
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.389Z","requestId":"8775c72d-7f62-4fde-b9a4-acc7aab893cd","method":"POST","path":"/api/auth/register","status":201,"durationMs":70,"userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.390Z","requestId":"223e90b3-dd2b-4a47-8b13-be99f32
+54632","method":"GET","path":"/api/files","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.383Z","requestId":"529f2156-7c4d-4b94-9b76-a644186
+2a489","method":"POST","path":"/api/files","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.391Z","requestId":"223e90b3-dd2b-4a47-8b13-be99
+f3254632","method":"GET","path":"/api/files","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.384Z","requestId":"529f2156-7c4d-4b94-9b76-a644
+1862a489","method":"POST","path":"/api/files","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.391Z","requestId":"87ac9258-2677-427d-a640-b513dd0
+d219f","method":"POST","path":"/api/files","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.385Z","requestId":"5df8949a-92ad-4a78-954a-8501f82
+78c24","method":"GET","path":"/api/files/not-a-real-file","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.391Z","requestId":"87ac9258-2677-427d-a640-b513
+dd0d219f","method":"POST","path":"/api/files","status":401,"durationMs":0,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.386Z","requestId":"5df8949a-92ad-4a78-954a-8501
+f8278c24","method":"GET","path":"/api/files/not-a-real-file","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.394Z","requestId":"06e00492-a966-44fb-85ae-4308c87
+15b7e","method":"GET","path":"/api/files","status":503,"code":"STORAGE_UNAVAILABLE","userId":"2de563bc-a042-4415-8d29-4
+4e7db67e60f"}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.387Z","requestId":"0ce08eb0-5609-45f5-83eb-d6f3f52
+47616","method":"DELETE","path":"/api/files/not-a-real-file","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.394Z","requestId":"06e00492-a966-44fb-85ae-4308
+c8715b7e","method":"GET","path":"/api/files","status":503,"durationMs":3,"userId":"2de563bc-a042-4415-8d29-44e7db67e60f
+"}
+
+stderr | tests/worker/files.spec.ts > private files API > requires authentication for list, upload, download and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.388Z","requestId":"0ce08eb0-5609-45f5-83eb-d6f3
+f5247616","method":"DELETE","path":"/api/files/not-a-real-file","status":401,"durationMs":1,"userId":null}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.396Z","requestId":"7b76a806-874f-4a93-850d-27863e4
+1b814","method":"POST","path":"/api/files","status":503,"code":"STORAGE_UNAVAILABLE","userId":"2de563bc-a042-4415-8d29-
+44e7db67e60f"}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.396Z","requestId":"7b76a806-874f-4a93-850d-2786
+3e41b814","method":"POST","path":"/api/files","status":503,"durationMs":2,"userId":"2de563bc-a042-4415-8d29-44e7db67e60
+f"}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.398Z","requestId":"51edee2b-dd3b-48c4-86de-b91a9a1
+fb333","method":"DELETE","path":"/api/files/not-a-real-file","status":503,"code":"STORAGE_UNAVAILABLE","userId":"2de563
+bc-a042-4415-8d29-44e7db67e60f"}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.399Z","requestId":"51edee2b-dd3b-48c4-86de-b91a
+9a1fb333","method":"DELETE","path":"/api/files/not-a-real-file","status":503,"durationMs":3,"userId":"2de563bc-a042-441
+5-8d29-44e7db67e60f"}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.402Z","requestId":"d4acf370-7b5d-43ed-a21a-3027c69
+c8462","method":"GET","path":"/api/files/not-a-real-file","status":503,"code":"STORAGE_UNAVAILABLE","userId":"2de563bc-
+a042-4415-8d29-44e7db67e60f"}
+
+stderr | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even 
+when an R2 binding is present but mode is degraded
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.409Z","requestId":"d4acf370-7b5d-43ed-a21a-3027
+c69c8462","method":"GET","path":"/api/files/not-a-real-file","status":503,"durationMs":10,"userId":"2de563bc-a042-4415-
+8d29-44e7db67e60f"}
+
+stdout | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even when an R2 binding is present but mode is degraded
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.414Z","requestId":"f34121ca-fd56-4889-b36e-314247bd79f0","method":"POST","path":"/api/notes","status":201,"durationMs":4,"userId":"2de563bc-a042-4415-8d29-44e7db67e60f"}
+
+stdout | tests/worker/degraded.spec.ts > degraded deployment mode (no R2 subscription) > keeps file APIs disabled even when an R2 binding is present but mode is degraded
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.416Z","requestId":"cee37204-afad-42f2-a111-9c4bfeecae32","method":"GET","path":"/api/notes","status":200,"durationMs":2,"userId":"2de563bc-a042-4415-8d29-44e7db67e60f"}
+
+ ✓ tests/worker/degraded.spec.ts (2 tests) 113ms
+stdout | tests/worker/auth.spec.ts > POST /api/auth/register > registers a user, hashes the password and creates an HttpOnly session cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.384Z","requestId":"a684fb1e-81fc-4955-a5d8-4fb8efd5910f","method":"POST","path":"/api/auth/register","status":201,"durationMs":74,"userId":null}
+
+stdout | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anonymous even if the cookie is still sent
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.385Z","requestId":"53b7a2b9-39c4-4a8a-a613-7588072d3e55","method":"POST","path":"/api/auth/register","status":201,"durationMs":73,"userId":null}
+
+stdout | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 outages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains readable
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.404Z","requestId":"04757461-8be2-48d1-868f-1a94e8cb33c6","method":"POST","path":"/api/auth/register","status":201,"durationMs":78,"userId":null}
+
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns 401 anonymously and 403 for a normal authenticated user
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.450Z","requestId":"17fc381d-70c0-4d5e-bbb0-dcc9aad5b6a0","method":"POST","path":"/api/auth/register","status":201,"durationMs":70,"userId":null}
+
+stderr | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anon
+ymous even if the cookie is still sent
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.453Z","requestId":"462e636f-7288-494c-9f9c-a2819b1
+3bf46","method":"GET","path":"/api/notes","status":401,"code":"UNAUTHORIZED","userId":null}
+
+stderr | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anon
+ymous even if the cookie is still sent
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.454Z","requestId":"462e636f-7288-494c-9f9c-a281
+9b13bf46","method":"GET","path":"/api/notes","status":401,"durationMs":3,"userId":null}
+
+stderr | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anon
+ymous even if the cookie is still sent
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.459Z","requestId":"e2a99eb9-ab6a-4a65-9b1f-80dbbfb
+3d62b","method":"GET","path":"/api/files","status":401,"code":"UNAUTHORIZED","userId":null}
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.458Z","requestId":"07970783-7464-4af6-ae20-6b5a93a31516","method":"POST","path":"/api/auth/register","status":201,"durationMs":68,"userId":null}
+
+stderr | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anon
+ymous even if the cookie is still sent
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.459Z","requestId":"e2a99eb9-ab6a-4a65-9b1f-80db
+bfb3d62b","method":"GET","path":"/api/files","status":401,"durationMs":2,"userId":null}
+
+stderr | tests/worker/admin.spec.ts > GET /api/admin/overview > returns 401 anonymously and 403 for a normal authentica
+ted user
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.459Z","requestId":"ced7b3a1-f3ef-4e1d-b41e-f33a5de
+95ab4","method":"GET","path":"/api/admin/overview","status":403,"code":"FORBIDDEN","userId":"c5b13aad-29b0-40c0-aa17-2f
+8b8e24b6fb"}
+
+stderr | tests/worker/admin.spec.ts > GET /api/admin/overview > returns 401 anonymously and 403 for a normal authentica
+ted user
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.460Z","requestId":"ced7b3a1-f3ef-4e1d-b41e-f33a
+5de95ab4","method":"GET","path":"/api/admin/overview","status":403,"durationMs":3,"userId":"c5b13aad-29b0-40c0-aa17-2f8
+b8e24b6fb"}
+
+
+stdout | tests/worker/security.spec.ts > session expiry and log hygiene > treats an expired server-side session as anonymous even if the cookie is still sent
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.465Z","requestId":"d7ded573-451c-4fd6-820b-7001721ede03","method":"GET","path":"/api/auth/me","status":200,"durationMs":1,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.467Z","requestId":"72b375dc-b9b6-4a82-9b5d-fbadfd052fe1","method":"POST","path":"/api/notes","status":201,"durationMs":5,"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.472Z","requestId":"6905de8f-02df-444b-92d5-5cb95cfe02ce","method":"POST","path":"/api/auth/register","status":201,"durationMs":68,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.477Z","requestId":"2fa05cae-e3e0-473b-979e-714e8d685ec6","method":"GET","path":"/api/notes","status":200,"durationMs":3,"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.483Z","requestId":"816b63aa-9d2f-4f9e-bea4-6db009a8196a","method":"GET","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":200,"durationMs":2,"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 outages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains readable
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.483Z","requestId":"6bc102df-63d2-4388-a079-d2e45762a23f","method":"POST","path":"/api/files","status":201,"durationMs":26,"userId":"12a43151-8a22-4688-b34a-ea3b16b8c9f5"}
+
+stderr | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 o
+utages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains 
+readable
+{"level":"error","event":"health_storage_error","requestId":"5490be0e-e891-40d0-bb8e-bd26469ce914","errorName":"Error"}
+
+stderr | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 o
+utages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains 
+readable
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.489Z","requestId":"5490be0e-e891-40d0-bb8e-bd26
+469ce914","method":"GET","path":"/api/health","status":503,"durationMs":2,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.491Z","requestId":"ccf45a78-9025-4650-996f-363dcac9f9b5","method":"PATCH","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":200,"durationMs":4,"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 outages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains readable
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.492Z","requestId":"dd3f4a35-e2b3-41c9-8297-7f4eb8ff88d9","method":"GET","path":"/api/files","status":200,"durationMs":2,"userId":"12a43151-8a22-4688-b34a-ea3b16b8c9f5"}
+
+stderr | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 o
+utages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains 
+readable
+{"level":"error","event":"unhandled_error","timestamp":"2026-12-31T09:37:26.495Z","requestId":"ad086a20-e103-4c9b-a88b-
+94ffbb91406d","method":"POST","path":"/api/files","status":500,"userId":"12a43151-8a22-4688-b34a-ea3b16b8c9f5","errorNa
+me":"Error","errorMessage":"R2_DOWN internal secret detail"}
+
+stderr | tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 o
+utages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains 
+readable
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.495Z","requestId":"ad086a20-e103-4c9b-a88b-94ff
+bb91406d","method":"POST","path":"/api/files","status":500,"durationMs":2,"userId":"12a43151-8a22-4688-b34a-ea3b16b8c9f
+5"}
+
+ ❯ tests/worker/storage-resilience.spec.ts (2 tests | 2 failed) 190ms
+     × reports a missing FILES binding in full mode as a 503 storage error instead of healthy degraded mode, while blocking files and keeping notes 15ms
+     × maps R2 outages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains readable 174ms
+stdout | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by the caller
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.498Z","requestId":"094b9c9b-b000-4993-871f-3ca85be1408c","method":"DELETE","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":204,"durationMs":3,"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by th
+e caller
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.504Z","requestId":"ae66e681-9620-4085-8658-0c3af58
+a9cd8","method":"GET","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":404,"code":"NOTE_NOT_FOUND","us
+erId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by th
+e caller
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.505Z","requestId":"ae66e681-9620-4085-8658-0c3a
+f58a9cd8","method":"GET","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":404,"durationMs":3,"userId":
+"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/auth.spec.ts > POST /api/auth/register > rejects a duplicate email regardless of letter case with 409 EMAIL_TAKEN
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.509Z","requestId":"736d1334-344a-4b59-9a84-fb64bf17ec75","method":"POST","path":"/api/auth/register","status":201,"durationMs":60,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.506Z","requestId":"bcdf8889-10bc-4b68-84d8-b13ad9cbf909","method":"POST","path":"/api/files","status":201,"durationMs":29,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by th
+e caller
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.510Z","requestId":"72a841ea-359e-4e79-a079-8ad5b24
+e250a","method":"DELETE","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":404,"code":"NOTE_NOT_FOUND",
+"userId":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > creates, lists, reads, updates and deletes a note owned by th
+e caller
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.511Z","requestId":"72a841ea-359e-4e79-a079-8ad5
+b24e250a","method":"DELETE","path":"/api/notes/1841df6b-eb33-4f94-97ed-2b673cc91e70","status":404,"durationMs":2,"userI
+d":"4e166988-a045-4930-adf2-96b1602a561a"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.515Z","requestId":"c77089f6-0e16-4bdd-af67-529d7564b9a1","method":"GET","path":"/api/files","status":200,"durationMs":2,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.523Z","requestId":"db372f88-cd3d-4c37-bd15-27f22e871465","method":"GET","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":200,"durationMs":4,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns aggregate metrics and public recent-user fields only for an admin
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.527Z","requestId":"263a54a3-e011-496c-9f80-2484313193ff","method":"POST","path":"/api/auth/register","status":201,"durationMs":62,"userId":null}
+
+stdout | tests/worker/security.spec.ts > session expiry and log hygiene > logs request metadata without passwords, session tokens or secret values
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.528Z","requestId":"c55321b9-f54f-42de-946b-3bb055b87aaf","method":"POST","path":"/api/auth/register","status":201,"durationMs":58,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.531Z","requestId":"e5971345-56c0-497e-9957-51600e1f4dd8","method":"GET","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":200,"durationMs":3,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.542Z","requestId":"a3faea07-9351-41ca-8dbf-0042c09e5b6d","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.548Z","requestId":"bc49eff6-3ad6-4eaf-935d-c4bae6946456","method":"GET","path":"/api/files/4387c4ec-d801-4a50-9cc2-247861a8853f","status":200,"durationMs":3,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stdout | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and deletes both object and metadata
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.559Z","requestId":"398a36d2-cf73-4b14-9974-2fcfbe5eda00","method":"DELETE","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":204,"durationMs":7,"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and dele
+tes both object and metadata
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.566Z","requestId":"298b1858-bbf7-4d34-a027-cf2e9eb
+c37aa","method":"GET","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":404,"code":"FILE_NOT_FOUND","us
+erId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and dele
+tes both object and metadata
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.567Z","requestId":"298b1858-bbf7-4d34-a027-cf2e
+9ebc37aa","method":"GET","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":404,"durationMs":2,"userId":
+"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > rejects a duplicate email regardless of letter case with
+ 409 EMAIL_TAKEN
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.567Z","requestId":"a40ea053-be5e-408c-a813-02f0aa0
+58fb7","method":"POST","path":"/api/auth/register","status":409,"code":"EMAIL_TAKEN","userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.569Z","requestId":"e321327b-cbaf-4c4e-8d4c-86edf0265516","method":"POST","path":"/api/auth/register","status":201,"durationMs":55,"userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > rejects a duplicate email regardless of letter case with
+ 409 EMAIL_TAKEN
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.568Z","requestId":"a40ea053-be5e-408c-a813-02f0
+aa058fb7","method":"POST","path":"/api/auth/register","status":409,"durationMs":56,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and dele
+tes both object and metadata
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.573Z","requestId":"f38e7f32-a79c-4384-848a-0fd2ca5
+7f12b","method":"DELETE","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":404,"code":"FILE_NOT_FOUND",
+"userId":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/files.spec.ts > private files API > uploads to R2, lists, streams back with safe headers and dele
+tes both object and metadata
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.574Z","requestId":"f38e7f32-a79c-4384-848a-0fd2
+ca57f12b","method":"DELETE","path":"/api/files/9643346b-9b03-4c7f-8286-57aef278eb7d","status":404,"durationMs":3,"userI
+d":"173bb439-0e5d-4584-9bac-bbe16e46ec46"}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.574Z","requestId":"809a6174-c831-4eb5-95bd-a085630
+28ea4","method":"POST","path":"/api/auth/register","status":400,"code":"VALIDATION_ERROR","userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.575Z","requestId":"809a6174-c831-4eb5-95bd-a085
+63028ea4","method":"POST","path":"/api/auth/register","status":400,"durationMs":2,"userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.579Z","requestId":"93b4f3c0-aa2c-4fa2-ab4d-dc37c2d
+3bf9d","method":"POST","path":"/api/auth/register","status":400,"code":"INVALID_JSON","userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.579Z","requestId":"93b4f3c0-aa2c-4fa2-ab4d-dc37
+c2d3bf9d","method":"POST","path":"/api/auth/register","status":400,"durationMs":1,"userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.583Z","requestId":"e625ee45-c3fa-4eaa-b20f-997c51f
+22269","method":"POST","path":"/api/auth/register","status":400,"code":"UNSUPPORTED_CONTENT_TYPE","userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > returns field-level validation errors for weak passwords
+ and bad emails
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.583Z","requestId":"e625ee45-c3fa-4eaa-b20f-997c
+51f22269","method":"POST","path":"/api/auth/register","status":400,"durationMs":1,"userId":null}
+
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns aggregate metrics and public recent-user fields only for an admin
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.586Z","requestId":"b7451427-3e39-49f0-b060-9e1105ccfc8e","method":"POST","path":"/api/auth/register","status":201,"durationMs":56,"userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > ignores a client-supplied role but promotes a valid admi
+n invite code
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.589Z","requestId":"5e6758e4-c906-4acc-aa96-595e369
+7578b","method":"POST","path":"/api/auth/register","status":403,"code":"INVALID_INVITE_CODE","userId":null}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > ignores a client-supplied role but promotes a valid admi
+n invite code
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.590Z","requestId":"5e6758e4-c906-4acc-aa96-595e
+3697578b","method":"POST","path":"/api/auth/register","status":403,"durationMs":1,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.642Z","requestId":"ffe2ccc6-c22b-4257-b620-0370b4fa7a4a","method":"POST","path":"/api/auth/register","status":201,"durationMs":70,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.643Z","requestId":"60a23859-d451-42ad-8c72-e4522ebb5421","method":"POST","path":"/api/auth/register","status":201,"durationMs":65,"userId":null}
+
+ ✓ tests/worker/security.spec.ts (2 tests) 342ms
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns aggregate metrics and public recent-user fields only for an admin
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.648Z","requestId":"d04fadda-5d1c-4870-b405-4a7ad039577a","method":"POST","path":"/api/auth/register","status":201,"durationMs":59,"userId":null}
+
+stdout | tests/worker/auth.spec.ts > POST /api/auth/register > ignores a client-supplied role but promotes a valid admin invite code
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.652Z","requestId":"68493989-4b5b-46fb-92a8-f6e9fe50d3d7","method":"POST","path":"/api/auth/register","status":201,"durationMs":59,"userId":null}
+
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns aggregate metrics and public recent-user fields only for an admin
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.655Z","requestId":"8dd29347-7ec5-4b32-b1aa-b3aefa5ece9f","method":"POST","path":"/api/notes","status":201,"durationMs":3,"userId":"e3af3607-fe50-4c96-aa26-edec5dd50f23"}
+
+stdout | tests/worker/admin.spec.ts > GET /api/admin/overview > returns aggregate metrics and public recent-user fields only for an admin
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.662Z","requestId":"f6c3c529-39bf-4c88-8dc8-81a6fad5f3a9","method":"GET","path":"/api/admin/overview","status":200,"durationMs":3,"userId":"173ac3be-7478-40ef-8fd4-4891a626f8be"}
+
+ ✓ tests/worker/admin.spec.ts (2 tests) 353ms
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.704Z","requestId":"1c18455c-1a8b-48b1-9d07-1a18322cec24","method":"POST","path":"/api/auth/register","status":201,"durationMs":59,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.705Z","requestId":"6d2217e5-b11c-4df0-8e9c-b6e62397cd24","method":"POST","path":"/api/auth/register","status":201,"durationMs":60,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.710Z","requestId":"5d7fb24a-55d4-42b0-acdf-a2e112c3a011","method":"POST","path":"/api/notes","status":201,"durationMs":3,"userId":"0166e722-9188-4659-9c06-1f30998c6f67"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.715Z","requestId":"732bace1-e58f-4fd1-b1d6-aee8201
+57b4f","method":"GET","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND","us
+erId":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.715Z","requestId":"732bace1-e58f-4fd1-b1d6-aee8
+20157b4f","method":"GET","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":2,"userId":
+"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stdout | tests/worker/auth.spec.ts > POST /api/auth/register > ignores a client-supplied role but promotes a valid admin invite code
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.716Z","requestId":"27880b4b-4956-43ee-9fd9-7017c5cddbb0","method":"POST","path":"/api/auth/register","status":201,"durationMs":61,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.722Z","requestId":"4e5d4613-2846-4651-a0b5-6c9841f
+79e14","method":"PATCH","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND","
+userId":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > blocks cross-origin unsafe requests when the Origin head
+er does not match
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.720Z","requestId":"e4bc401c-5781-4b0e-b8b7-1c5425d
+e2210","method":"POST","path":"/api/auth/register","status":403,"code":"CSRF_ORIGIN_MISMATCH","userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.722Z","requestId":"4e5d4613-2846-4651-a0b5-6c98
+41f79e14","method":"PATCH","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":2,"userId
+":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stderr | tests/worker/auth.spec.ts > POST /api/auth/register > blocks cross-origin unsafe requests when the Origin head
+er does not match
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.721Z","requestId":"e4bc401c-5781-4b0e-b8b7-1c54
+25de2210","method":"POST","path":"/api/auth/register","status":403,"durationMs":1,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.727Z","requestId":"fa93f871-372c-4a9f-8a85-3d36a94
+fd15b","method":"DELETE","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND",
+"userId":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.728Z","requestId":"fa93f871-372c-4a9f-8a85-3d36
+a94fd15b","method":"DELETE","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":3,"userI
+d":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.732Z","requestId":"b1418a44-4342-4506-bbdc-74f3b15
+1e29a","method":"GET","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND","us
+erId":"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.733Z","requestId":"b1418a44-4342-4506-bbdc-74f3
+b151e29a","method":"GET","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":3,"userId":
+"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.737Z","requestId":"f5c87d97-ec5f-4d87-a805-4ab8178
+73f88","method":"PATCH","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND","
+userId":"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.738Z","requestId":"f5c87d97-ec5f-4d87-a805-4ab8
+17873f88","method":"PATCH","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":2,"userId
+":"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.743Z","requestId":"7afa3b34-5331-4874-b92d-9b8c53c
+1a7d1","method":"DELETE","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"code":"NOTE_NOT_FOUND",
+"userId":"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read,
+ update and delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.744Z","requestId":"7afa3b34-5331-4874-b92d-9b8c
+53c1a7d1","method":"DELETE","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":404,"durationMs":3,"userI
+d":"b01ccfe7-10f7-474a-94f2-78776ed0b5c2"}
+
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.748Z","requestId":"00079382-81ff-4055-bf88-c5e408c537ff","method":"GET","path":"/api/notes/f9013d04-8792-4b20-b887-51d5cddcc45d","status":200,"durationMs":2,"userId":"0166e722-9188-4659-9c06-1f30998c6f67"}
+
+stdout | tests/worker/notes.spec.ts > private notes API > isolates notes between users: another user gets 404 for read, update and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.753Z","requestId":"0d48cf45-d4cd-42db-bd75-615ca4c327ec","method":"GET","path":"/api/notes","status":200,"durationMs":2,"userId":"d1fad69d-79f6-4edf-a1d3-53d221307134"}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.767Z","requestId":"6716deb9-dbb4-43e2-8bee-10c0687d5701","method":"POST","path":"/api/auth/register","status":201,"durationMs":59,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.778Z","requestId":"e6258d64-3445-4838-983e-3639bef8a02a","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"d8a0a60f-1f4e-452d-8a22-c7c051e655e3"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.783Z","requestId":"6e891a58-7014-4127-8fad-e40f527
+8986d","method":"GET","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"code":"FILE_NOT_FOUND","us
+erId":"dde22b3d-c258-48a9-ab51-5e42df67699f"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.784Z","requestId":"6e891a58-7014-4127-8fad-e40f
+5278986d","method":"GET","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"durationMs":3,"userId":
+"dde22b3d-c258-48a9-ab51-5e42df67699f"}
+
+stdout | tests/worker/auth.spec.ts > POST /api/auth/register > blocks cross-origin unsafe requests when the Origin header does not match
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.785Z","requestId":"eb8fd23b-2d7d-4734-903d-fada04b0ec86","method":"POST","path":"/api/auth/register","status":201,"durationMs":59,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.789Z","requestId":"49f1d40c-2c0d-4878-a4e2-b937fea
+4ac77","method":"DELETE","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"code":"FILE_NOT_FOUND",
+"userId":"dde22b3d-c258-48a9-ab51-5e42df67699f"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.790Z","requestId":"49f1d40c-2c0d-4878-a4e2-b937
+fea4ac77","method":"DELETE","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"durationMs":3,"userI
+d":"dde22b3d-c258-48a9-ab51-5e42df67699f"}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.794Z","requestId":"9e2ae1a4-c8e7-49c0-8bbb-db9fe57684bf","method":"GET","path":"/api/files","status":200,"durationMs":2,"userId":"dde22b3d-c258-48a9-ab51-5e42df67699f"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.798Z","requestId":"fe6d9785-863b-494a-9f23-6b5303c
+ee20e","method":"GET","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"code":"FILE_NOT_FOUND","us
+erId":"973ab97b-7969-415c-848f-05becfaa91ad"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.799Z","requestId":"fe6d9785-863b-494a-9f23-6b53
+03cee20e","method":"GET","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"durationMs":2,"userId":
+"973ab97b-7969-415c-848f-05becfaa91ad"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.805Z","requestId":"eab614b4-eed0-4591-a8b3-cf8e047
+66cfa","method":"DELETE","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"code":"FILE_NOT_FOUND",
+"userId":"973ab97b-7969-415c-848f-05becfaa91ad"}
+
+stderr | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read an
+d delete
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.805Z","requestId":"eab614b4-eed0-4591-a8b3-cf8e
+04766cfa","method":"DELETE","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":404,"durationMs":2,"userI
+d":"973ab97b-7969-415c-848f-05becfaa91ad"}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.810Z","requestId":"c4c0eda6-1cdf-4efe-9874-820ad412e1c5","method":"GET","path":"/api/files","status":200,"durationMs":2,"userId":"973ab97b-7969-415c-848f-05becfaa91ad"}
+
+stdout | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.811Z","requestId":"4aa56e8b-2e63-4090-8657-fd6da8325069","method":"POST","path":"/api/auth/register","status":201,"durationMs":55,"userId":null}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.815Z","requestId":"dbb3efba-b838-45eb-a5db-53b2a28
+ba2e4","method":"POST","path":"/api/notes","status":400,"code":"VALIDATION_ERROR","userId":"92bc6dd3-276c-445d-858f-299
+3d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.816Z","requestId":"dbb3efba-b838-45eb-a5db-53b2
+a28ba2e4","method":"POST","path":"/api/notes","status":400,"durationMs":2,"userId":"92bc6dd3-276c-445d-858f-2993d7d02ac
+d"}
+
+stdout | tests/worker/files.spec.ts > private files API > isolates files: another user or an admin gets 404 for read and delete
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.816Z","requestId":"d40abfe8-c775-4d7e-87cf-481ff3e2ae39","method":"GET","path":"/api/files/459ff7bc-6a2c-4e50-bb23-26c65073b570","status":200,"durationMs":4,"userId":"d8a0a60f-1f4e-452d-8a22-c7c051e655e3"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.820Z","requestId":"c55262ef-3b37-4fa6-b924-6fda28f
+309c9","method":"POST","path":"/api/notes","status":400,"code":"VALIDATION_ERROR","userId":"92bc6dd3-276c-445d-858f-299
+3d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.821Z","requestId":"c55262ef-3b37-4fa6-b924-6fda
+28f309c9","method":"POST","path":"/api/notes","status":400,"durationMs":2,"userId":"92bc6dd3-276c-445d-858f-2993d7d02ac
+d"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.825Z","requestId":"402b73da-5c03-4416-9c71-5947a04
+9c7ae","method":"POST","path":"/api/notes","status":400,"code":"VALIDATION_ERROR","userId":"92bc6dd3-276c-445d-858f-299
+3d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.825Z","requestId":"402b73da-5c03-4416-9c71-5947
+a049c7ae","method":"POST","path":"/api/notes","status":400,"durationMs":2,"userId":"92bc6dd3-276c-445d-858f-2993d7d02ac
+d"}
+
+stdout | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.833Z","requestId":"37a40fd6-3ccb-465e-9077-91ee2dd4ea7c","method":"POST","path":"/api/notes","status":201,"durationMs":4,"userId":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.837Z","requestId":"f9a670b5-60d6-49ed-a951-5ddf3f6
+79e0a","method":"PATCH","path":"/api/notes/232af3d7-1d3c-4459-9f05-e82a7623944e","status":400,"code":"VALIDATION_ERROR"
+,"userId":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.838Z","requestId":"f9a670b5-60d6-49ed-a951-5ddf
+3f679e0a","method":"PATCH","path":"/api/notes/232af3d7-1d3c-4459-9f05-e82a7623944e","status":400,"durationMs":2,"userId
+":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.841Z","requestId":"3e8ad0b1-6d7c-41d9-922b-a2901fb
+4f3a9","method":"PATCH","path":"/api/notes/232af3d7-1d3c-4459-9f05-e82a7623944e","status":400,"code":"VALIDATION_ERROR"
+,"userId":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+stderr | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.842Z","requestId":"3e8ad0b1-6d7c-41d9-922b-a290
+1fb4f3a9","method":"PATCH","path":"/api/notes/232af3d7-1d3c-4459-9f05-e82a7623944e","status":400,"durationMs":2,"userId
+":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.844Z","requestId":"bde81d3b-3e1c-496c-a1a5-f9aca269defa","method":"POST","path":"/api/auth/register","status":201,"durationMs":56,"userId":null}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.847Z","requestId":"823d2573-5814-4d84-90f9-601357af7565","method":"GET","path":"/api/auth/me","status":200,"durationMs":1,"userId":null}
+
+stdout | tests/worker/notes.spec.ts > private notes API > validates title/content bounds and partial updates
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.848Z","requestId":"7dde2f57-e67f-46ee-a6dd-8a2684144c05","method":"PATCH","path":"/api/notes/232af3d7-1d3c-4459-9f05-e82a7623944e","status":200,"durationMs":3,"userId":"92bc6dd3-276c-445d-858f-2993d7d02acd"}
+
+ ✓ tests/worker/notes.spec.ts (4 tests) 545ms
+stdout | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupported formats and magic mismatches
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:26.879Z","requestId":"ab28e939-afab-42c0-a819-920e6a083f67","method":"POST","path":"/api/auth/register","status":201,"durationMs":57,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.883Z","requestId":"7ed6bab0-1cd0-487b-84ee-fef5993
+c83f1","method":"POST","path":"/api/files","status":415,"code":"UNSUPPORTED_MEDIA_TYPE","userId":"3f0336d5-decd-4e4c-bf
+73-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.884Z","requestId":"7ed6bab0-1cd0-487b-84ee-fef5
+993c83f1","method":"POST","path":"/api/files","status":415,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.891Z","requestId":"64003b94-ede1-40c4-a3ad-bf068f2
+7b702","method":"POST","path":"/api/files","status":400,"code":"FILE_REQUIRED","userId":"3f0336d5-decd-4e4c-bf73-3870f5
+c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.891Z","requestId":"64003b94-ede1-40c4-a3ad-bf06
+8f27b702","method":"POST","path":"/api/files","status":400,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.895Z","requestId":"f10fffa6-2b54-4bb7-9e30-46efcf1
+bbf5d","method":"POST","path":"/api/files","status":400,"code":"FILE_REQUIRED","userId":"3f0336d5-decd-4e4c-bf73-3870f5
+c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.896Z","requestId":"f10fffa6-2b54-4bb7-9e30-46ef
+cf1bbf5d","method":"POST","path":"/api/files","status":400,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.900Z","requestId":"24c68d84-13df-4fcb-812f-8c6cc49
+39524","method":"POST","path":"/api/files","status":400,"code":"EMPTY_FILE","userId":"3f0336d5-decd-4e4c-bf73-3870f5c72
+92e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.901Z","requestId":"24c68d84-13df-4fcb-812f-8c6c
+c4939524","method":"POST","path":"/api/files","status":400,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.900Z","requestId":"a0ea2d6f-a0bc-4e0d-8bbf-1c5cf9e
+d0079","method":"POST","path":"/api/auth/login","status":401,"code":"INVALID_CREDENTIALS","userId":null}
+
+stderr | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.901Z","requestId":"a0ea2d6f-a0bc-4e0d-8bbf-1c5c
+f9ed0079","method":"POST","path":"/api/auth/login","status":401,"durationMs":51,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.907Z","requestId":"796f9bd4-4417-421e-b1f7-04fcc71
+ab1d8","method":"POST","path":"/api/files","status":415,"code":"UNSUPPORTED_FILE_TYPE","userId":"3f0336d5-decd-4e4c-bf7
+3-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.908Z","requestId":"796f9bd4-4417-421e-b1f7-04fc
+c71ab1d8","method":"POST","path":"/api/files","status":415,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.913Z","requestId":"70597ef0-d49d-4664-89fd-1970827
+6789d","method":"POST","path":"/api/files","status":415,"code":"UNSUPPORTED_FILE_TYPE","userId":"3f0336d5-decd-4e4c-bf7
+3-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.914Z","requestId":"70597ef0-d49d-4664-89fd-1970
+8276789d","method":"POST","path":"/api/files","status":415,"durationMs":3,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.918Z","requestId":"adaf2539-475a-4589-b302-642288e
+e04c1","method":"POST","path":"/api/files","status":415,"code":"UNSUPPORTED_FILE_TYPE","userId":"3f0336d5-decd-4e4c-bf7
+3-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.919Z","requestId":"adaf2539-475a-4589-b302-6422
+88ee04c1","method":"POST","path":"/api/files","status":415,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.924Z","requestId":"79447167-2fc8-4ff1-a05f-bf18a4e
+cc2fd","method":"POST","path":"/api/files","status":415,"code":"FILE_SIGNATURE_MISMATCH","userId":"3f0336d5-decd-4e4c-b
+f73-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.925Z","requestId":"79447167-2fc8-4ff1-a05f-bf18
+a4ecc2fd","method":"POST","path":"/api/files","status":415,"durationMs":3,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.928Z","requestId":"c2098749-5d39-4401-9e87-cd01335
+19077","method":"POST","path":"/api/files","status":415,"code":"FILE_SIGNATURE_MISMATCH","userId":"3f0336d5-decd-4e4c-b
+f73-3870f5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.929Z","requestId":"c2098749-5d39-4401-9e87-cd01
+33519077","method":"POST","path":"/api/files","status":415,"durationMs":2,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.938Z","requestId":"7f6893d5-8e70-408c-9cf1-81b0191
+4de56","method":"POST","path":"/api/files","status":413,"code":"FILE_TOO_LARGE","userId":"3f0336d5-decd-4e4c-bf73-3870f
+5c7292e"}
+
+stderr | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupp
+orted formats and magic mismatches
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.939Z","requestId":"7f6893d5-8e70-408c-9cf1-81b0
+1914de56","method":"POST","path":"/api/files","status":413,"durationMs":5,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292
+e"}
+
+stderr | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:26.956Z","requestId":"a401af47-7332-4ff4-a7c6-46b7504
+0ad88","method":"POST","path":"/api/auth/login","status":401,"code":"INVALID_CREDENTIALS","userId":null}
+
+stderr | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:26.956Z","requestId":"a401af47-7332-4ff4-a7c6-46b7
+5040ad88","method":"POST","path":"/api/auth/login","status":401,"durationMs":50,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupported formats and magic mismatches
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.001Z","requestId":"230f91f2-c0f4-4ca0-9c31-d2759c75e8c6","method":"POST","path":"/api/files","status":201,"durationMs":55,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292e"}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.009Z","requestId":"7d164043-8e81-4150-8a20-2aec9db54f19","method":"POST","path":"/api/auth/login","status":200,"durationMs":50,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupported formats and magic mismatches
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.012Z","requestId":"463d03f1-6079-4c77-a590-5b81251f8c5f","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292e"}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.014Z","requestId":"7711f442-081b-4786-bff5-47788f17e530","method":"GET","path":"/api/auth/me","status":200,"durationMs":2,"userId":"a7fdf200-2060-4cb9-b91e-f338eb4cc61c"}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.016Z","requestId":"fa05bcab-271b-4c50-9219-1e2b9fc692a9","method":"GET","path":"/api/auth/me","status":200,"durationMs":0,"userId":null}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.022Z","requestId":"e7df480f-942b-4930-bcb8-bd9bad29f521","method":"POST","path":"/api/auth/logout","status":204,"durationMs":4,"userId":"a7fdf200-2060-4cb9-b91e-f338eb4cc61c"}
+
+stdout | tests/worker/files.spec.ts > private files API > rejects wrong media types, missing files, empty files, unsupported formats and magic mismatches
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.024Z","requestId":"211e9ca3-7ef7-4dbf-b9bb-ccf597641e26","method":"POST","path":"/api/files","status":201,"durationMs":10,"userId":"3f0336d5-decd-4e4c-bf73-3870f5c7292e"}
+
+stdout | tests/worker/auth.spec.ts > session lifecycle > supports login, me, logout and rejects a logged-out cookie
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.028Z","requestId":"6b3c8ecf-2b1d-430e-b2d0-923b5c838a1c","method":"GET","path":"/api/auth/me","status":200,"durationMs":1,"userId":null}
+
+ ✓ tests/worker/auth.spec.ts (6 tests) 728ms
+stdout | tests/worker/files.spec.ts > private files API > cleans up the R2 object if the D1 metadata insert fails
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.075Z","requestId":"db118ea9-0729-4760-a1f5-42ab5525dc44","method":"POST","path":"/api/auth/register","status":201,"durationMs":48,"userId":null}
+
+stderr | tests/worker/files.spec.ts > private files API > cleans up the R2 object if the D1 metadata insert fails
+{"level":"error","event":"unhandled_error","timestamp":"2026-12-31T09:37:27.090Z","requestId":"7656eade-f31e-4260-9943-
+4af256ab18fb","method":"POST","path":"/api/files","status":500,"userId":"504f4794-8b29-479e-be5b-a138557d2f6b","errorNa
+me":"Error","errorMessage":"D1_ERROR: forced metadata failure: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)"
+}
+
+stderr | tests/worker/files.spec.ts > private files API > cleans up the R2 object if the D1 metadata insert fails
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:27.091Z","requestId":"7656eade-f31e-4260-9943-4af2
+56ab18fb","method":"POST","path":"/api/files","status":500,"durationMs":12,"userId":"504f4794-8b29-479e-be5b-a138557d2f
+6b"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.153Z","requestId":"5f9d6ade-937a-40e8-afca-54a702930431","method":"POST","path":"/api/auth/register","status":201,"durationMs":55,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.166Z","requestId":"2be227f9-94e5-46b2-ab7e-cf7c4f1d2b53","method":"POST","path":"/api/files","status":201,"durationMs":9,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.177Z","requestId":"587e1e91-720a-4057-8822-62ce4e7c7f9e","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.186Z","requestId":"8263d951-d839-475e-998a-e5e5aff17118","method":"POST","path":"/api/files","status":201,"durationMs":6,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.196Z","requestId":"a9292429-11a5-436d-9733-a8af5ad575c6","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.207Z","requestId":"5a7ae0d8-fc8b-4035-9c81-d7be9894087f","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.219Z","requestId":"15f4be1e-ae1c-428a-b970-3a0c29666720","method":"POST","path":"/api/files","status":201,"durationMs":9,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.230Z","requestId":"79d063e1-012d-415b-98e2-1ed789fd2cc6","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.240Z","requestId":"33ce925d-e847-46b1-97aa-326b6704cc34","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.250Z","requestId":"87d8f6fd-8dda-48ee-9f62-70659e2ab36a","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.261Z","requestId":"cde495f0-4445-463a-9d9b-0827064a3a31","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.272Z","requestId":"ebee9d00-9090-4a4b-9254-d346b5840065","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.285Z","requestId":"33d4ab4a-fff4-4af4-80d0-55d7c3caabd9","method":"POST","path":"/api/files","status":201,"durationMs":9,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.303Z","requestId":"04e1762b-e94e-4452-9381-3075d748f36c","method":"POST","path":"/api/files","status":201,"durationMs":15,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.312Z","requestId":"80a20d1c-81be-40b6-afde-8a4c063ebe87","method":"POST","path":"/api/files","status":201,"durationMs":6,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.323Z","requestId":"4e5895d2-465a-43df-ae69-aae086915723","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.334Z","requestId":"37a72cde-9a31-48d3-9037-762f0fad8a74","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.346Z","requestId":"ca102396-01ca-492a-9ffd-4141717426a9","method":"POST","path":"/api/files","status":201,"durationMs":10,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.357Z","requestId":"9928e9e5-0055-41c7-8eda-a91a875bdaf6","method":"POST","path":"/api/files","status":201,"durationMs":8,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.367Z","requestId":"0476ab1c-e668-4b34-9195-9a41196b895f","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.377Z","requestId":"f46d046f-ed5f-40f6-943d-b94c6c1ff1a3","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity aft
+er deletion
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:27.382Z","requestId":"30cb39c9-8c27-4034-8893-3903dbb
+df137","method":"POST","path":"/api/files","status":409,"code":"FILE_COUNT_LIMIT","userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6
+a4cc3259d"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity aft
+er deletion
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:27.382Z","requestId":"30cb39c9-8c27-4034-8893-3903
+dbbdf137","method":"POST","path":"/api/files","status":409,"durationMs":2,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259
+d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.388Z","requestId":"e6db9848-66e5-43fd-b172-3764afca79cf","method":"GET","path":"/api/files","status":200,"durationMs":2,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.396Z","requestId":"08a1031b-f2fa-4284-9452-6740691aa721","method":"DELETE","path":"/api/files/1159ad3a-e3ce-4329-843b-45372b810185","status":204,"durationMs":6,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user file count limit and frees capacity after deletion
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.406Z","requestId":"ea531f5b-a182-43db-b817-1fad68dea411","method":"POST","path":"/api/files","status":201,"durationMs":7,"userId":"fcc0e8c9-0c25-4bc9-bd6a-1e6a4cc3259d"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.467Z","requestId":"0f55fec0-ecc4-4959-9675-0bc6e0834357","method":"POST","path":"/api/auth/register","status":201,"durationMs":57,"userId":null}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.527Z","requestId":"5c2a5024-957c-43ca-8f5b-352efc24266b","method":"POST","path":"/api/files","status":201,"durationMs":55,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.583Z","requestId":"41c71ebd-6967-4d4d-9b30-2a32e5e40b9d","method":"POST","path":"/api/files","status":201,"durationMs":51,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.639Z","requestId":"3bc413f5-cecb-42e7-814a-08a2a0be9085","method":"POST","path":"/api/files","status":201,"durationMs":51,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.703Z","requestId":"7b0ee011-4f4e-4c06-b304-9dfe77394370","method":"POST","path":"/api/files","status":201,"durationMs":59,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.759Z","requestId":"ba55af3b-b44c-4847-b5ba-bfeb9bc29c94","method":"POST","path":"/api/files","status":201,"durationMs":52,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.827Z","requestId":"54e7d022-ddfb-4a74-8b86-b5ad9ecd230e","method":"POST","path":"/api/files","status":201,"durationMs":55,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.887Z","requestId":"9b876568-fd05-464c-8be8-a80d95074379","method":"POST","path":"/api/files","status":201,"durationMs":55,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:27.952Z","requestId":"bb50d911-cacb-41c9-b429-4dd2c78a1542","method":"POST","path":"/api/files","status":201,"durationMs":60,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:28.014Z","requestId":"84cae80a-8e1f-4269-b39e-13324ff4191e","method":"POST","path":"/api/files","status":201,"durationMs":57,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:28.073Z","requestId":"29a62547-0cfd-4fdd-afa9-bf2fcbb1c175","method":"POST","path":"/api/files","status":201,"durationMs":53,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:28.132Z","requestId":"031f8b68-bdd9-4adf-8af4-44b6f12ae1cd","method":"POST","path":"/api/files","status":201,"durationMs":55,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:28.197Z","requestId":"d9db4904-e28f-40ea-a103-4b56d35f63cc","method":"POST","path":"/api/files","status":201,"durationMs":61,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB bound
+ary
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:28.207Z","requestId":"b29f71f1-a77f-41b3-9e2d-bc378bb
+f22f8","method":"POST","path":"/api/files","status":413,"code":"STORAGE_QUOTA_EXCEEDED","userId":"5fc7b4ac-a050-4d47-b4
+e7-42500f207538"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB bound
+ary
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:28.208Z","requestId":"b29f71f1-a77f-41b3-9e2d-bc37
+8bbf22f8","method":"POST","path":"/api/files","status":413,"durationMs":6,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f20753
+8"}
+
+stdout | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB boundary
+{"level":"info","event":"http_request","timestamp":"2026-12-31T09:37:28.250Z","requestId":"b681a845-a270-443a-adf6-6229e774b484","method":"POST","path":"/api/files","status":201,"durationMs":32,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f207538"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB bound
+ary
+{"level":"warn","event":"api_error","timestamp":"2026-12-31T09:37:28.255Z","requestId":"8d898ae5-cb4d-4dde-93a8-61d308d
+bb4af","method":"POST","path":"/api/files","status":413,"code":"STORAGE_QUOTA_EXCEEDED","userId":"5fc7b4ac-a050-4d47-b4
+e7-42500f207538"}
+
+stderr | tests/worker/files.spec.ts > private files API > enforces the per-user storage quota at the exact 25 MiB bound
+ary
+{"level":"warn","event":"http_request","timestamp":"2026-12-31T09:37:28.256Z","requestId":"8d898ae5-cb4d-4dde-93a8-61d3
+08dbb4af","method":"POST","path":"/api/files","status":413,"durationMs":3,"userId":"5fc7b4ac-a050-4d47-b4e7-42500f20753
+8"}
+
+ ✓ tests/worker/files.spec.ts (7 tests) 1945ms
+     ✓ enforces the per-user file count limit and frees capacity after deletion  313ms
+     ✓ enforces the per-user storage quota at the exact 25 MiB boundary  849ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > reports a m
+issing FILES binding in full mode as a 503 storage error instead of healthy degraded mode, while blocking files and kee
+ping notes
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ tests/worker/storage-resilience.spec.ts:79:29
+     77|       const health = await app.request("https://example.test/api/healt…
+     78|       const healthText = await health.text();
+     79|       expect(health.status).toBe(503);
+       |                             ^
+     80|       expect(JSON.parse(healthText)).toMatchObject({
+     81|         status: "degraded",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/worker/storage-resilience.spec.ts > full-mode storage configuration and R2 outage resilience > maps R2 out
+ages to structured 503 responses without leaking internals or leaving orphan rows, while D1 metadata listing remains re
+adable
+AssertionError: expected 500 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 500
+
+ ❯ tests/worker/storage-resilience.spec.ts:201:35
+    199|       bindings,
+    200|     );
+    201|     expect(uploadResponse.status).toBe(503);
+       |                                   ^
+    202|     const uploadText = await uploadResponse.text();
+    203|     expect(JSON.parse(uploadText)).toMatchObject({ error: { code: "STO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  2 failed | 25 passed (27)
+   Start at  17:37:22
+   Duration  5.43s (transform 4.72s, setup 11.71s, import 646ms, tests 4.30s, environment 1ms)
+

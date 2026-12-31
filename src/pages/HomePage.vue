@@ -18,14 +18,47 @@ const maxStorageMiB = computed(() => health.limits.maxStoragePerUserBytes / (102
 const liveLabel = computed(() => {
   if (health.isHealthy) return "D1 + R2 绑定正常";
   if (health.isDegraded) return "核心在线 · R2 未开通";
-  if (health.loading) return "正在探测绑定";
+  if (health.loading || health.checkedAt === null) return "正在探测绑定";
   return "健康检查不可用";
 });
 const liveTone = computed(() => {
   if (health.isHealthy) return "success";
   if (health.isDegraded) return "warn";
-  if (health.loading) return "neutral";
+  if (health.loading || health.checkedAt === null) return "neutral";
   return "danger";
+});
+
+// Fail closed: never claim R2/file features are online unless a full healthy
+// probe has confirmed mode=full with storage=ok.
+const storageBlocked = computed(() => !health.isStorageAvailable);
+const storagePending = computed(() => health.checkedAt === null || health.loading);
+const blockedTitle = computed(() => {
+  if (health.isDegraded) return "降级演示：R2 未开通，文件功能不可用。";
+  if (storagePending.value) return "正在确认 R2 存储状态，文件入口暂不显示。";
+  return "R2 存储状态异常，文件功能暂时隐藏。";
+});
+const blockedDetail = computed(() => {
+  if (health.isDegraded) {
+    return "当前公网仅开放认证、D1 私有笔记与管理员 RBAC。R2 代码和本地绑定测试已就绪；激活 R2 订阅并建桶后，可切换到完整版。";
+  }
+  if (storagePending.value) {
+    return "健康检查尚未完成。在确认 mode=full 且 storage=ok 之前，总览不会声称 R2 在线，也不会展示上传或文件柜入口。";
+  }
+  return "健康检查未通过或网络异常，无法确认完整 R2 可用。文件入口已隐藏；认证、D1 笔记与管理员概览不受影响，请稍后重新检测。";
+});
+const healthEndpointNote = computed(() => {
+  if (health.isDegraded) return "D1 ok · storage disabled";
+  if (health.isStorageAvailable) return "D1 + R2 绑定体检";
+  return storagePending.value ? "等待健康检查确认" : "storage error · 入口隐藏";
+});
+const fileGroupLabel = computed(() => {
+  if (health.isDegraded) return "files disabled · rbac";
+  if (health.isStorageAvailable) return "rbac";
+  return "files hidden · rbac";
+});
+const fileRowNote = computed(() => {
+  if (health.isDegraded) return "降级中：503 停用";
+  return "状态未确认：入口隐藏";
 });
 
 const baseCapabilities = [
@@ -81,7 +114,15 @@ const baseCapabilities = [
 
 const capabilities = computed(() =>
   baseCapabilities.map((item) => {
-    if (health.isDegraded && item.index === "03") {
+    if (storageBlocked.value && item.index === "03") {
+      if (!health.isDegraded) {
+        return {
+          ...item,
+          title: "R2 私有对象层（状态未确认）",
+          text: "尚未确认当前部署的完整 R2 可用（健康检查进行中或失败）。页面已失败关闭，不展示上传控件或云存储在线文案；完整 R2 代码与本地绑定测试保留在仓库中。",
+          tag: "LOCAL VERIFIED · STORAGE UNCONFIRMED",
+        };
+      }
       return {
         ...item,
         title: "R2 私有对象层（本地已验证）",
@@ -109,21 +150,24 @@ const capabilities = computed(() =>
         </div>
 
         <div
-          v-if="health.isDegraded"
+          v-if="storageBlocked"
           class="degraded-banner"
           role="status"
           data-testid="degraded-banner"
         >
           <span class="degraded-banner-icon"><Icon name="alert" :size="19" /></span>
           <div>
-            <strong>降级演示：R2 未开通，文件功能不可用。</strong>
-            <p>当前公网仅开放认证、D1 私有笔记与管理员 RBAC。R2 代码和本地绑定测试已就绪；激活 R2 订阅并建桶后，可切换到完整版。</p>
+            <strong>{{ blockedTitle }}</strong>
+            <p>{{ blockedDetail }}</p>
           </div>
         </div>
 
         <h1>把全栈，<br />放到<em>云边上</em>。</h1>
         <p v-if="health.isDegraded" class="hero-lead">
           这是一座可登录、可写笔记的<strong>降级全栈验证台</strong>：Vue 3 在浏览器，Hono 运行在 Cloudflare Workers，数据落在 D1。完整 R2 文件模块已通过本地绑定测试，但当前账号尚未开通 R2 订阅，公网文件上传与下载暂时停用。
+        </p>
+        <p v-else-if="storageBlocked" class="hero-lead">
+          正在确认或暂时无法确认 R2 存储可用。在健康检查给出肯定结果之前，本页<strong>不会声称 R2 在线</strong>，也不会展示文件柜入口；认证、D1 私有笔记等核心能力仍可使用。
         </p>
         <p v-else class="hero-lead">
           这是一座可登录、可写笔记、可上传私有文件的<strong>全栈验证台</strong>：Vue 3 在浏览器，Hono 运行在 Cloudflare Workers，数据落在 D1，文件交给 R2。没有自己的服务器，也没有常驻 Node 进程。
@@ -144,7 +188,7 @@ const capabilities = computed(() =>
         <div class="hero-facts">
           <span class="hero-fact"><Icon name="checkCircle" :size="16" /> 前后端同域，统一 /api/*</span>
           <span class="hero-fact"><Icon name="checkCircle" :size="16" /> 后端认证 · 数据归账号私有</span>
-          <span v-if="health.isDegraded" class="hero-fact"><Icon name="alert" :size="16" /> 当前公网：D1 在线 · R2 停用</span>
+          <span v-if="storageBlocked" class="hero-fact"><Icon name="alert" :size="16" /> {{ health.isDegraded ? "当前公网：D1 在线 · R2 停用" : "云存储未确认 · 文件入口已隐藏" }}</span>
           <span v-else class="hero-fact"><Icon name="checkCircle" :size="16" /> 不接付费第三方</span>
         </div>
 
@@ -173,6 +217,7 @@ const capabilities = computed(() =>
         </div>
         <p class="section-desc">
           <template v-if="health.isDegraded">本次公网部署真实验证注册、会话、D1 笔记与管理员 RBAC；R2 私有文件链路的自动化与浏览器测试仅在本地绑定运行，公网入口已停用并明确标注。</template>
+          <template v-else-if="storageBlocked">正在确认或暂时无法确认 R2 存储状态；只有健康检查明确返回 mode=full 且 storage=ok 时，文件链路才会作为在线能力展示。</template>
           <template v-else>从注册会话到私有文件，每一层都在真实 Workers Runtime 与绑定上验证，再交由自动化测试和公网冒烟检查逐项确认。</template>
         </p>
       </div>
@@ -198,9 +243,10 @@ const capabilities = computed(() =>
         <p class="section-desc">浏览器只认同源的 /api/*。静态页面由 Workers Assets 直接返回，API 请求交给 Worker 内的 Hono 应用。</p>
       </div>
 
-      <div v-if="health.isDegraded" class="degraded-inline-note">
+      <div v-if="storageBlocked" class="degraded-inline-note">
         <Icon name="info" :size="16" />
-        <span>当前为降级部署：<span class="mono">/api/files/*</span> 对已登录请求返回 <span class="mono">503 STORAGE_UNAVAILABLE</span>，对匿名请求仍先返回 401。</span>
+        <span v-if="health.isDegraded">当前为降级部署：<span class="mono">/api/files/*</span> 对已登录请求返回 <span class="mono">503 STORAGE_UNAVAILABLE</span>，对匿名请求仍先返回 401。</span>
+        <span v-else>云存储状态尚未确认或不可用：文件入口已隐藏；只有健康检查确认 <span class="mono">mode=full</span> 且 <span class="mono">storage=ok</span> 才展示文件 UI。</span>
       </div>
 
       <div class="blueprint-grid">
@@ -234,7 +280,7 @@ notes.<span class="c-fn">get</span>(<span class="c-str">"/"</span>, <span class=
         <div class="panel endpoint-panel">
           <div class="endpoint-group">
             <div class="endpoint-group-title"><b>公开探测</b><span>public</span></div>
-            <div class="endpoint-row"><span class="http-method get">GET</span><span class="endpoint-path">/api/health</span><span class="endpoint-note">{{ health.isDegraded ? "D1 ok · storage disabled" : "D1 + R2 绑定体检" }}</span></div>
+            <div class="endpoint-row"><span class="http-method get">GET</span><span class="endpoint-path">/api/health</span><span class="endpoint-note">{{ healthEndpointNote }}</span></div>
           </div>
           <div class="endpoint-group">
             <div class="endpoint-group-title"><b>身份与会话</b><span>session</span></div>
@@ -251,9 +297,9 @@ notes.<span class="c-fn">get</span>(<span class="c-str">"/"</span>, <span class=
             <div class="endpoint-row"><span class="http-method delete">DELETE</span><span class="endpoint-path">/api/notes/:id</span><span class="endpoint-note">仅本人可删</span></div>
           </div>
           <div class="endpoint-group">
-            <div class="endpoint-group-title"><b>私有文件与管理员</b><span>{{ health.isDegraded ? "files disabled · rbac" : "rbac" }}</span></div>
-            <div class="endpoint-row" :class="{ 'is-disabled': health.isDegraded }"><span class="http-method post">POST</span><span class="endpoint-path">/api/files</span><span class="endpoint-note">{{ health.isDegraded ? "降级中：503 停用" : "multipart · 2 MiB" }}</span></div>
-            <div class="endpoint-row" :class="{ 'is-disabled': health.isDegraded }"><span class="http-method get">GET</span><span class="endpoint-path">/api/files/:id</span><span class="endpoint-note">{{ health.isDegraded ? "降级中：503 停用" : "鉴权后流式读取" }}</span></div>
+            <div class="endpoint-group-title"><b>私有文件与管理员</b><span>{{ fileGroupLabel }}</span></div>
+            <div class="endpoint-row" :class="{ 'is-disabled': storageBlocked }"><span class="http-method post">POST</span><span class="endpoint-path">/api/files</span><span class="endpoint-note">{{ storageBlocked ? fileRowNote : "multipart · 2 MiB" }}</span></div>
+            <div class="endpoint-row" :class="{ 'is-disabled': storageBlocked }"><span class="http-method get">GET</span><span class="endpoint-path">/api/files/:id</span><span class="endpoint-note">{{ storageBlocked ? fileRowNote : "鉴权后流式读取" }}</span></div>
             <div class="endpoint-row"><span class="http-method get">GET</span><span class="endpoint-path">/api/admin/overview</span><span class="endpoint-note">仅 admin · 否则 403</span></div>
           </div>
         </div>
@@ -267,7 +313,7 @@ notes.<span class="c-fn">get</span>(<span class="c-str">"/"</span>, <span class=
           <h2 class="section-title">先给免费额度装上护栏。</h2>
         </div>
         <p class="section-desc">
-          <template v-if="health.isDegraded">以下应用级护栏保留在完整 R2 代码中并在本地测试通过；降级公网不开放文件入口，因此不会产生 R2 用量。</template>
+          <template v-if="storageBlocked">以下应用级护栏保留在完整 R2 代码中；在健康检查确认完整 R2 可用之前，文件入口保持隐藏，不会产生 R2 用量。</template>
           <template v-else>公开注册的演示站不能假设用户都友善。以下限制由当前健康检查返回，也同时在服务端强制执行。</template>
         </p>
       </div>
@@ -303,17 +349,19 @@ notes.<span class="c-fn">get</span>(<span class="c-str">"/"</span>, <span class=
       <div class="cta-banner">
         <div class="cta-copy">
           <span class="eyebrow">Try the real flow</span>
-          <h2>{{ auth.isAuthenticated ? (health.isDegraded ? "你的降级验证工作台已经就绪。" : "你的验证工作台已经就绪。") : "别只看拓扑，亲手走一遍请求。" }}</h2>
+          <h2>{{ auth.isAuthenticated ? (health.isDegraded ? "你的降级验证工作台已经就绪。" : storageBlocked ? "验证工作台已就绪，文件入口等待存储确认。" : "你的验证工作台已经就绪。") : "别只看拓扑，亲手走一遍请求。" }}</h2>
           <p v-if="auth.isAuthenticated && health.isDegraded">继续写入私有笔记，刷新或重新登录确认数据仍在 D1。文件功能将在 R2 订阅激活后开放。</p>
+          <p v-else-if="auth.isAuthenticated && storageBlocked">继续写入私有笔记并确认 D1 持久化。R2 文件入口只有在健康检查确认完整可用后才会显示。</p>
           <p v-else-if="auth.isAuthenticated">继续写入私有笔记，或上传一张图片，随后在公网入口重新打开确认数据仍然存在。</p>
           <p v-else-if="health.isDegraded">注册一个演示账号，写下第一条笔记并重新登录确认它仍在 D1。全程只经过同源 /api/*，不涉及任何付费服务。</p>
+          <p v-else-if="storageBlocked">注册一个演示账号，写下第一条笔记并重新登录确认它仍在 D1。文件入口会在存储状态确认后显示。</p>
           <p v-else>注册一个演示账号，写下第一条笔记，再上传一张私有图片。全程只经过同源 /api/*。</p>
         </div>
         <div class="cta-actions">
           <template v-if="auth.isAuthenticated">
             <RouterLink to="/notes" class="btn btn-primary btn-lg">进入笔记 <Icon name="arrowRight" :size="18" /></RouterLink>
-            <RouterLink v-if="!health.isDegraded" to="/files" class="btn btn-outline btn-lg">私有文件柜</RouterLink>
-            <span v-else class="btn btn-outline btn-lg" aria-disabled="true" style="opacity: 0.62; cursor: not-allowed">文件柜 · 待 R2 激活</span>
+            <RouterLink v-if="health.isStorageAvailable" to="/files" class="btn btn-outline btn-lg">私有文件柜</RouterLink>
+            <span v-else class="btn btn-outline btn-lg" aria-disabled="true" style="opacity: 0.62; cursor: not-allowed">{{ health.isDegraded ? "文件柜 · 待 R2 激活" : storagePending ? "文件柜 · 等待存储确认" : "文件柜 · 暂时不可用" }}</span>
           </template>
           <template v-else>
             <RouterLink to="/register" class="btn btn-primary btn-lg">创建验证账号 <Icon name="arrowRight" :size="18" /></RouterLink>

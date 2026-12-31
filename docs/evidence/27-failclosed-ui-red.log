@@ -1,0 +1,177 @@
+
+> cloudflare-fullstack-demo@1.0.0 test:frontend
+> vitest run -c vitest.frontend.config.ts
+
+
+ RUN  v4.1.12 D:/AIWork/cloudflare-fullstack-demo
+
+ ✓ tests/frontend/format.spec.ts (4 tests) 5ms
+ ✓ tests/frontend/http.spec.ts (6 tests) 8ms
+ ✓ tests/frontend/upload.spec.ts (2 tests) 3ms
+ ✓ tests/frontend/notes-store.spec.ts (3 tests) 15ms
+ ✓ tests/frontend/auth-store.spec.ts (3 tests) 8ms
+ ❯ tests/frontend/health-store.spec.ts (5 tests | 5 failed) 11ms
+     × marks a full-mode response with D1 and R2 ok as healthy and operational 7ms
+     × treats mode=degraded with D1 ok and storage disabled as an expected degraded state, not an error 1ms
+     × does not treat full mode with a broken storage check as expected degraded mode 1ms
+     × surfaces a network/503 failure and clears the previous health snapshot 1ms
+     × keeps storage unavailable before the first probe resolves and whenever the probe is not a confirmed full healthy response 0ms
+ ❯ tests/frontend/files-page.spec.ts (3 tests | 2 failed) 45ms
+     × never renders upload controls or R2-online copy while health is pending, then shows the degraded panel 26ms
+     × fails closed when the health probe rejects or reports a full-mode storage error 9ms
+     ✓ renders the upload surface only after a confirmed full-mode healthy probe 8ms
+node.exe : 
+所在位置 行:1 字符: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\yyj\AppData\Roaming\np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frontend/files-page.spec.ts > FilesPage fail-closed storage UX > never renders upload controls or R2-onlin
+e copy while health is pending, then shows the degraded panel
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/frontend/files-page.spec.ts:89:72
+     87|     await wrapper.vm.$nextTick();
+     88|
+     89|     expect(wrapper.find('[data-testid="files-unavailable"]').exists())…
+       |                                                                        ^
+     90|     expect(wrapper.find('[data-testid="files-degraded"]').exists()).to…
+     91|     expect(wrapper.text()).toContain("正在确认");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/frontend/files-page.spec.ts > FilesPage fail-closed storage UX > fails closed when the health probe reject
+s or reports a full-mode storage error
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/frontend/files-page.spec.ts:112:71
+    110|     await flushPromises();
+    111|     await failed.vm.$nextTick();
+    112|     expect(failed.find('[data-testid="files-unavailable"]').exists()).…
+       |                                                                       ^
+    113|     expect(failed.find('[data-testid="files-degraded"]').exists()).toB…
+    114|     expect(failed.text()).toContain("无法确认");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/frontend/health-store.spec.ts > health store modes > marks a full-mode response with D1 and R2 ok as healt
+hy and operational
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/frontend/health-store.spec.ts:52:38
+     50|     expect(store.isDegraded).toBe(false);
+     51|     expect(store.isOperational).toBe(true);
+     52|     expect(store.isStorageAvailable).toBe(true);
+       |                                      ^
+     53|     expect(store.error).toBeNull();
+     54|     expect(store.loading).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/frontend/health-store.spec.ts > health store modes > treats mode=degraded with D1 ok and storage disabled 
+as an expected degraded state, not an error
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/frontend/health-store.spec.ts:65:38
+     63|     expect(store.isDegraded).toBe(true);
+     64|     expect(store.isOperational).toBe(true);
+     65|     expect(store.isStorageAvailable).toBe(false);
+       |                                      ^
+     66|     expect(store.error).toBeNull();
+     67|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/frontend/health-store.spec.ts > health store modes > does not treat full mode with a broken storage check 
+as expected degraded mode
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/frontend/health-store.spec.ts:80:38
+     78|     expect(store.isDegraded).toBe(false);
+     79|     expect(store.isOperational).toBe(false);
+     80|     expect(store.isStorageAvailable).toBe(false);
+       |                                      ^
+     81|     expect(store.error).toContain("异常");
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/frontend/health-store.spec.ts > health store modes > surfaces a network/503 failure and clears the previou
+s health snapshot
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/frontend/health-store.spec.ts:91:38
+     89|     expect(store.health).toBeNull();
+     90|     expect(store.isOperational).toBe(false);
+     91|     expect(store.isStorageAvailable).toBe(false);
+       |                                      ^
+     92|     expect(store.error).toBe("无法连接到服务");
+     93|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/frontend/health-store.spec.ts > health store modes > keeps storage unavailable before the first probe reso
+lves and whenever the probe is not a confirmed full healthy response
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/frontend/health-store.spec.ts:102:38
+    100|     vi.mocked(healthApi.fetchHealth).mockReturnValue(pending);
+    101|     const store = useHealthStore();
+    102|     expect(store.isStorageAvailable).toBe(false);
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  7 failed | 19 passed (26)
+   Start at  17:36:31
+   Duration  1.05s (transform 348ms, setup 0ms, import 816ms, tests 94ms, environment 3.74s)
+
+       |                                      ^
+    103|     expect(store.isOperational).toBe(false);
+    104|     const checking = store.check();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+

@@ -9,10 +9,11 @@ PASS  编辑笔记、刷新页面并从 D1 重新读取
 PASS  创建第二条笔记并通过二次确认删除
 PASS  降级文件柜：显示 R2 未开通说明，且不渲染上传控件或文件输入
 PASS  降级文件 API：匿名 401；已登录 GET/POST/DELETE 均为 503 STORAGE_UNAVAILABLE
+PASS  降级目标下健康检查延迟/503时，文件柜入口始终 fail-closed
 PASS  权限边界：普通用户调用管理员 API 得到 403，匿名调用笔记 API 得到 401
 PASS  前端路由守卫：普通用户直达 /admin 被送回总览并提示无权限
 PASS  登出撤销会话，受保护路由跳转登录；重新登录后笔记仍在
 PASS  移动端 390×844：首页、笔记、文件均无横向溢出且状态清晰
 PASS  管理员邀请码注册、RBAC 导航、管理概览指标与最近用户
 
-E2E passed: 12 checks against https://stackprobe-demo.stackprobe.workers.dev
+E2E passed: 13 checks against https://stackprobe-demo.stackprobe.workers.dev

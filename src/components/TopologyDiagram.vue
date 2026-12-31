@@ -8,14 +8,14 @@ import StatusPill from "./StatusPill.vue";
 const health = useHealthStore();
 
 const pillTone = computed(() => {
-  if (!health.health) return health.loading ? "neutral" : "danger";
+  if (!health.health) return health.loading || health.checkedAt === null ? "neutral" : "danger";
   if (health.isHealthy) return "success";
   if (health.isDegraded) return "warn";
   return "danger";
 });
 
 const pillLabel = computed(() => {
-  if (!health.health) return health.loading ? "检测中" : "不可用";
+  if (!health.health) return health.loading || health.checkedAt === null ? "检测中" : "不可用";
   if (health.isHealthy) return "实时在线";
   if (health.isDegraded) return "降级运行 · 文件停用";
   return "绑定异常";

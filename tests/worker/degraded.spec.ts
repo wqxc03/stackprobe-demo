@@ -105,6 +105,14 @@ describe("degraded deployment mode (no R2 subscription)", () => {
     );
     expect(remove.status).toBe(503);
 
+    const download = await app.request(
+      "https://example.test/api/files/not-a-real-file?download=1",
+      { headers: { cookie: cookie! } },
+      bindings,
+    );
+    expect(download.status).toBe(503);
+    expect(await download.json()).toMatchObject({ error: { code: "STORAGE_UNAVAILABLE" } });
+
     // Auth and D1-backed notes keep working while files are disabled.
     const createNote = await app.request(
       "https://example.test/api/notes",

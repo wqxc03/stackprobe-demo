@@ -305,6 +305,9 @@ try {
       const remove = await desktop.request.delete(`${baseUrl}/api/files/not-a-real-file`);
       assert.equal(remove.status(), 503);
       assert.equal((await remove.json()).error.code, "STORAGE_UNAVAILABLE");
+      const download = await desktop.request.get(`${baseUrl}/api/files/not-a-real-file?download=1`);
+      assert.equal(download.status(), 503);
+      assert.equal((await download.json()).error.code, "STORAGE_UNAVAILABLE");
 
       const anonymous = await browser.newContext();
       try {
@@ -319,6 +322,67 @@ try {
         assert.equal((await anonPost.json()).error.code, "UNAUTHORIZED");
       } finally {
         await anonymous.close();
+      }
+    });
+
+    await step("降级目标下健康检查延迟/503时，文件柜入口始终 fail-closed", async () => {
+      const guardPage = await desktop.newPage();
+      guardPage.setDefaultTimeout(18_000);
+      try {
+        let releaseHealth;
+        const gate = new Promise((resolve) => {
+          releaseHealth = resolve;
+        });
+        await guardPage.route("**/api/health", async (route) => {
+          await gate;
+          await route.continue();
+        });
+
+        await guardPage.goto(`${baseUrl}/files`, { waitUntil: "domcontentloaded" });
+        const pendingPanel = guardPage.getByTestId("files-unavailable");
+        await pendingPanel.waitFor();
+        assert.ok((await pendingPanel.innerText()).includes("正在确认 R2 存储状态"));
+        for (const selector of ['[data-testid="file-pick-btn"]', '[data-testid="file-input"]', '[data-testid="dropzone"]', ".dropzone"]) {
+          assert.equal(await guardPage.locator(selector).count(), 0, `pending health must not render ${selector}`);
+        }
+        assert.equal((await guardPage.locator("body").innerText()).includes("Cloudflare R2"), false);
+
+        releaseHealth();
+        await guardPage.getByTestId("files-degraded").waitFor();
+        for (const selector of ['[data-testid="file-pick-btn"]', '[data-testid="file-input"]', '[data-testid="dropzone"]', ".dropzone"]) {
+          assert.equal(await guardPage.locator(selector).count(), 0, `degraded health must not render ${selector}`);
+        }
+        const degradedPanelText = await guardPage.getByTestId("files-degraded").innerText();
+        assert.ok(degradedPanelText.includes("当前公网部署无法使用文件柜"));
+        assert.ok(degradedPanelText.includes("503 STORAGE_UNAVAILABLE"));
+        await guardPage.unroute("**/api/health");
+
+        await guardPage.route("**/api/health", async (route) => {
+          await route.fulfill({
+            status: 503,
+            contentType: "application/json",
+            body: JSON.stringify({
+              error: {
+                code: "HEALTH_UNAVAILABLE",
+                message: "模拟健康检查失败",
+                requestId: "e2e-health-503",
+              },
+            }),
+          });
+        });
+        await guardPage.goto(`${baseUrl}/files`, { waitUntil: "domcontentloaded" });
+        await guardPage.getByTestId("files-unavailable").waitFor();
+        const failedPanelText = await guardPage.getByTestId("files-unavailable").innerText();
+        assert.ok(failedPanelText.includes("暂时无法确认 R2 存储状态"));
+        assert.equal(await guardPage.getByTestId("files-degraded").count(), 0);
+        for (const selector of ['[data-testid="file-pick-btn"]', '[data-testid="file-input"]', '[data-testid="dropzone"]', ".dropzone"]) {
+          assert.equal(await guardPage.locator(selector).count(), 0, `failed health must not render ${selector}`);
+        }
+        const failedBodyText = await guardPage.locator("body").innerText();
+        assert.equal(failedBodyText.includes("Cloudflare R2"), false);
+        assert.equal(failedBodyText.includes("降级演示：R2 未开通"), false);
+      } finally {
+        await guardPage.close();
       }
     });
   } else {

@@ -5,8 +5,8 @@
 - 范围：`src/` 前端、`worker/` 后端、`migrations/`、`tests/`、`scripts/`、`wrangler.jsonc`（完整）、`wrangler.degraded.jsonc`（降级公网）、`docs/evidence/`、根目录报告。
 - 非目标：不代替用户添加支付方式或开通 R2；不将本地 R2 模拟结果表述为公网 R2 实测；不启用 Workers Paid；不接第三方付费服务；不做自定义域名、邮件验证、找回密码、MFA、支付。
 - 验收：
-  1. 本地完整模式：`npm test` 全绿（Worker 25 + 前端 22），typecheck/build 通过；`npm run dev` + `npm run test:e2e` 14/14。
-  2. 公网降级：`npm run deploy` 可重复执行并产出 workers.dev URL；远程 API 冒烟 11/11；真实 Chrome 远程 E2E 12/12；`/api/health` 返回 `status=degraded, mode=degraded, database=ok, storage=disabled`；`/api/files/*` 匿名 401、已登录 503 `STORAGE_UNAVAILABLE`，无内部信息泄露。
+  1. 本地完整模式：`npm test` 全绿（Worker 27 + 前端 26），typecheck/build 通过；`npm run dev` + `npm run test:e2e` 14/14。二次复核新增：完整模式缺少 FILES 或 R2 I/O 抛错时，health 返回 503 / `mode=full` / `storage=error`（不伪装健康降级），文件上传/下载/删除返回通用 503 `STORAGE_UNAVAILABLE` 且无内部泄露、无新增孤立元数据，D1 元数据列表仍可读；前端只在确认 `status=ok && mode=full && database=ok && storage=ok` 后显示上传控件，健康检查 pending/503 时显示 `files-unavailable` 且不出现 `file-input`、`file-pick-btn`、`.dropzone` 或 “Cloudflare R2” 文案。
+  2. 公网降级：`npm run deploy` 可重复执行并产出 workers.dev URL；远程 API 冒烟 11/11；真实 Chrome 远程 E2E 13/13（额外覆盖健康检查延迟/503 时入口 fail-closed）；`/api/health` 返回 HTTP 200 `status=degraded, mode=degraded, database=ok, storage=disabled`；`/api/files/*`（含 `GET :id?download=1`）匿名 401、已登录 503 `STORAGE_UNAVAILABLE`，无内部信息泄露。
   3. 页面在首页/拓扑/文件柜明确展示降级状态，文件柜不渲染上传控件；认证、D1 笔记、管理员概览在公网可用。
   4. `ADMIN_INVITE_CODE` 以 Worker Secret 保存；不在前端 bundle、Git 历史、日志、报告中出现明文密码、令牌或邀请码。
   5. 仓库推送到 GitHub（wqxc03/stackprobe-demo），独立离线 HTML 报告给出诚实结论、架构、依赖兼容性、实际证据、免费额度与超限说明、复现和 R2 激活切换步骤。

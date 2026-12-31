@@ -12,6 +12,15 @@ export const useHealthStore = defineStore("health", () => {
   const checkedAt = ref<number | null>(null);
 
   const isHealthy = computed(() => health.value?.status === "ok");
+  // Fail closed: UI may show upload/file surfaces only after a positive health
+  // response proving full mode with both D1 and R2 healthy.
+  const isStorageAvailable = computed(
+    () =>
+      health.value?.status === "ok" &&
+      health.value.mode === "full" &&
+      health.value.checks.database === "ok" &&
+      health.value.checks.storage === "ok",
+  );
   const isDegraded = computed(
     () =>
       health.value?.mode === "degraded" &&
@@ -70,6 +79,7 @@ export const useHealthStore = defineStore("health", () => {
     error,
     checkedAt,
     isHealthy,
+    isStorageAvailable,
     isDegraded,
     isOperational,
     limits,

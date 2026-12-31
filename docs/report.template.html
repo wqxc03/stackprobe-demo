@@ -333,8 +333,8 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
 
     <div class="cover-facts" aria-label="核心事实">
       <div class="cfact"><small>Public endpoint</small><strong>workers.dev 已上线</strong><span>Cloudflare 托管，不依赖本机常驻</span></div>
-      <div class="cfact"><small>Verification</small><strong>25 + 22 + 14 本地全绿</strong><span>Worker 集成 · 前端单测 · 完整模式 E2E</span></div>
-      <div class="cfact"><small>Public acceptance</small><strong>11 + 12 公网全过</strong><span>API 冒烟 · 真实 Chrome E2E</span></div>
+      <div class="cfact"><small>Verification</small><strong>27 + 26 + 14 本地全绿</strong><span>Worker 集成 · 前端单测 · 完整模式 E2E</span></div>
+      <div class="cfact"><small>Public acceptance</small><strong>11 + 13 公网全过</strong><span>API 冒烟 · 真实 Chrome E2E</span></div>
       <div class="cfact"><small>Hard blocker</small><strong>R2 订阅 / 付款方式</strong><span>开通页 $0/月，但需授权超额按量计费</span></div>
     </div>
   </div>
@@ -372,8 +372,8 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>一个 Worker 同域交付：</strong>Vue 静态 Assets + Hono <code>/api/*</code>，无 CORS、无 Node 常驻服务器。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>真实 D1：</strong>远程 migration 已应用；页面刷新、登出再登录后笔记仍在；管理员概览可见真实用户/笔记计数。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>后端安全模型：</strong>PBKDF2 密码、D1 会话哈希、HttpOnly/Secure Cookie、RBAC 403、越权 404、CSRF Origin 校验。</span></li>
-            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>公网不是纸面推理：</strong>远程 API 冒烟 11/11、真实 Chrome 远程 E2E 12/12，浏览器控制台 0 错误。</span></li>
-            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>R2 代码不是空壳：</strong>私有桶上传/预览/下载/删除、2 MiB 上限、MIME+魔数、20 文件/25 MiB 配额、写库失败补偿删除，均通过本地 Workers Runtime + 本地 R2 绑定测试。</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>公网不是纸面推理：</strong>远程 API 冒烟 11/11、真实 Chrome 远程 E2E 13/13（含健康检查延迟/503 时入口 fail-closed），浏览器控制台 0 错误。</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>R2 代码不是空壳：</strong>私有桶上传/预览/下载/删除、2 MiB 上限、MIME+魔数、20 文件/25 MiB 配额、写库失败补偿删除，以及缺少绑定/R2 故障时的 503 与回滚，均通过本地 Workers Runtime 测试。</span></li>
           </ul>
         </div>
         <div class="card">
@@ -419,8 +419,8 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
         <table>
           <thead><tr><th>模式</th><th>谁在运行 / 如何验证</th><th>健康响应</th><th>文件 API</th><th>证据强度</th></tr></thead>
           <tbody>
-            <tr><td><strong>本地完整模式</strong></td><td>你的电脑；Vite + workerd + <strong>本地模拟 D1 / R2 绑定</strong>（<code>npm run dev</code>）</td><td><code>status=ok</code><br><code>mode=full</code><br>database/storage=<code>ok</code></td><td><span class="status-ok">完整可用</span><br>上传/预览/下载/删除/配额</td><td>Worker 集成 25、本地浏览器 E2E 14；<strong>不是公网 R2</strong></td></tr>
-            <tr><td><strong>公网降级模式（当前链接）</strong></td><td>Cloudflare Workers + 真实 D1；无 R2 绑定；<code>STORAGE_MODE=degraded</code></td><td><code>status=degraded</code><br><code>mode=degraded</code><br>database=<code>ok</code>, storage=<code>disabled</code></td><td><span class="status-warn">已停用</span> 匿名 401；已登录 503 <code>STORAGE_UNAVAILABLE</code></td><td>远程冒烟 11、远程 Chrome E2E 12；公网真实</td></tr>
+            <tr><td><strong>本地完整模式</strong></td><td>你的电脑；Vite + workerd + <strong>本地模拟 D1 / R2 绑定</strong>（<code>npm run dev</code>）</td><td><code>status=ok</code><br><code>mode=full</code><br>database/storage=<code>ok</code></td><td><span class="status-ok">完整可用</span><br>上传/预览/下载/删除/配额</td><td>Worker 集成 27、本地浏览器 E2E 14；<strong>不是公网 R2</strong></td></tr>
+            <tr><td><strong>公网降级模式（当前链接）</strong></td><td>Cloudflare Workers + 真实 D1；无 R2 绑定；<code>STORAGE_MODE=degraded</code></td><td><code>status=degraded</code><br><code>mode=degraded</code><br>database=<code>ok</code>, storage=<code>disabled</code></td><td><span class="status-warn">已停用</span> 匿名 401；已登录 503 <code>STORAGE_UNAVAILABLE</code></td><td>远程冒烟 11、远程 Chrome E2E 13；公网真实</td></tr>
             <tr><td><strong>完整 R2 模式（待激活）</strong></td><td>同一个 Worker，加挂 <code>r2_buckets</code> 绑定并创建桶 <code>stackprobe-demo-files</code></td><td><code>status=ok</code><br><code>mode=full</code><br>storage=<code>ok</code></td><td>完整可用</td><td><span class="status-no">未执行</span> 待你完成 R2 订阅后 <code>npm run deploy:full</code></td></tr>
           </tbody>
         </table>
@@ -556,16 +556,16 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
     <section id="evidence">
       <div class="sh">
         <div class="row"><span class="sec-no">04 / MEASURED EVIDENCE</span><span class="kicker">实测数据</span></div>
-        <h2>不靠感觉：<br>本地 47 项自动化，公网 23 项验收全部通过。</h2>
+        <h2>不靠感觉：<br>本地 53 项自动化，公网 24 项验收全部通过。</h2>
         <p>本地自动化测试在真实 workerd 运行时或 happy-dom 中执行；公网验收直接针对 <code>workers.dev</code> 上的最终版本。所有结果均落盘为 JSON / 日志，可复查。</p>
       </div>
 
       <div class="stat-grid">
-        <div class="stat"><b>25<small>/25</small></b><span>Worker 集成测试</span><em>workerd 真绑定模拟</em></div>
-        <div class="stat"><b>22<small>/22</small></b><span>前端单元测试</span><em>Pinia · API · 校验</em></div>
+        <div class="stat"><b>27<small>/27</small></b><span>Worker 集成测试</span><em>workerd 真绑定模拟</em></div>
+        <div class="stat"><b>26<small>/26</small></b><span>前端单元测试</span><em>Pinia · API · 组件</em></div>
         <div class="stat"><b>14<small>/14</small></b><span>本地完整模式 E2E</span><em>真实 Chrome · 1440/390</em></div>
         <div class="stat"><b>11<small>/11</small></b><span>公网 API 冒烟</span><em>Cloudflare 实际响应</em></div>
-        <div class="stat"><b>12<small>/12</small></b><span>公网 Chrome E2E</span><em>降级模式 · 0 错误</em></div>
+        <div class="stat"><b>13<small>/13</small></b><span>公网 Chrome E2E</span><em>降级模式 · 0 错误</em></div>
         <div class="stat is-warn"><b>0<small>次</small></b><span>公网 R2 写入尝试成功</span><em>当前 503 停用，符合预期</em></div>
       </div>
 
@@ -573,16 +573,21 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
         <table>
           <thead><tr><th>验证项</th><th>目标 / 运行环境</th><th>时间（UTC，2026-12-31）</th><th>结果</th><th>证据文件（仓库内）</th></tr></thead>
           <tbody>
-            <tr><td><strong>Worker 集成测试</strong></td><td>本地 workerd + D1/R2 模拟绑定（<code>npm test</code>）</td><td class="mono">08:47:24–08:47:30</td><td><span class="status-ok">25 / 25 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/24-final-local-tests.log" target="_blank" rel="noopener">24-final-local-tests.log</a></td></tr>
-            <tr><td><strong>前端单测</strong></td><td>happy-dom · 6 个测试文件（<code>npm test</code>）</td><td class="mono">08:47:30–08:47:31</td><td><span class="status-ok">22 / 22 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/24-final-local-tests.log" target="_blank" rel="noopener">24-final-local-tests.log</a></td></tr>
+            <tr><td><strong>Worker 集成测试</strong></td><td>本地 workerd + D1/R2 模拟绑定（<code>npm test</code>）</td><td class="mono">09:43:19–09:43:26</td><td><span class="status-ok">27 / 27 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/31-final-local-tests.log" target="_blank" rel="noopener">31-final-local-tests.log</a></td></tr>
+            <tr><td><strong>前端单测</strong></td><td>happy-dom · 7 个测试文件（<code>npm test</code>）</td><td class="mono">09:43:25–09:43:26</td><td><span class="status-ok">26 / 26 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/31-final-local-tests.log" target="_blank" rel="noopener">31-final-local-tests.log</a></td></tr>
             <tr><td><strong>本地完整模式 E2E</strong></td><td>Chrome · <code>http://localhost:5173</code> · <code>mode=full</code> · 本地 R2</td><td class="mono">{{E2E_LOCAL_START}}–{{E2E_LOCAL_END}}</td><td><span class="status-ok">14 / 14 通过 · 0 浏览器错误</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/e2e-result.json" target="_blank" rel="noopener">e2e-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/25-e2e-local-final.log" target="_blank" rel="noopener">日志</a></td></tr>
             <tr><td><strong>公网 API 冒烟</strong></td><td><code>{{URL_SHORT}}</code> · <code>mode=degraded</code></td><td class="mono">{{SMOKE_REMOTE_START}}–{{SMOKE_REMOTE_END}}</td><td><span class="status-ok">11 / 11 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/remote/remote-smoke-result.json" target="_blank" rel="noopener">remote-smoke-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/remote-smoke.log" target="_blank" rel="noopener">日志</a></td></tr>
-            <tr><td><strong>公网 Chrome E2E</strong></td><td>Chrome · <code>{{URL_SHORT}}</code> · 桌面 1440 / 移动 390</td><td class="mono">{{E2E_REMOTE_START}}–{{E2E_REMOTE_END}}</td><td><span class="status-ok">12 / 12 通过 · 0 浏览器错误</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/remote/e2e-result.json" target="_blank" rel="noopener">e2e-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/remote-e2e.log" target="_blank" rel="noopener">日志</a></td></tr>
+            <tr><td><strong>公网 Chrome E2E</strong></td><td>Chrome · <code>{{URL_SHORT}}</code> · 桌面 1440 / 移动 390</td><td class="mono">{{E2E_REMOTE_START}}–{{E2E_REMOTE_END}}</td><td><span class="status-ok">13 / 13 通过 · 0 浏览器错误</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/remote/e2e-result.json" target="_blank" rel="noopener">e2e-result.json</a> · <a href="{{REPO}}/blob/main/docs/evidence/remote-e2e.log" target="_blank" rel="noopener">日志</a></td></tr>
             <tr><td><strong>公网本地冒烟脚本分支</strong></td><td><code>http://localhost:5173</code> · <code>mode=full</code>（验证脚本完整 R2 分支）</td><td class="mono">{{SMOKE_LOCAL_START}}–{{SMOKE_LOCAL_END}}</td><td><span class="status-ok">11 / 11 通过</span></td><td><a href="{{REPO}}/blob/main/docs/evidence/local-smoke-result.json" target="_blank" rel="noopener">local-smoke-result.json</a></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">计数口径：Worker 25 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2；前端 22 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 4。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言。</p>
+      <p class="table-note">计数口径：Worker 27 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性/故障语义 2；前端 26 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 5、FilesPage fail-closed 组件 3。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言；降级目标额外验证健康检查延迟与 503 时上传入口全程不出现。</p>
+
+      <div class="callout good">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 12 4 4 10-10"/></svg>
+        <div><strong>二次复核加固（均有先红后绿测试）：</strong>完整模式缺少 <code>FILES</code> 或 R2 <code>head</code> 抛错时，<code>/api/health</code> 返回 <strong>503 · mode=full · storage=error</strong>，不会伪装成“健康降级”；上传/读取/删除把 R2 故障映射为通用 <strong>503 STORAGE_UNAVAILABLE</strong>（无内部信息、不新增孤立元数据、既有数据不丢），R2 故障期间 D1 元数据列表保持 200 可读。前端失败关闭：只在健康检查确认 <code>status=ok && mode=full && storage=ok</code> 后才渲染上传控件/文件输入/拖放区；健康检查进行中或 503 时只显示 <code>files-unavailable</code> 面板，绝不出现上传入口或“Cloudflare R2 在线”文案。</div>
+      </div>
 
       <h3 style="font:800 1.35rem/1.35 var(--serif);margin:28px 0 10px">公网冒烟逐项结果（全部真实命中 Cloudflare 边缘）</h3>
       <div class="table-wrap">
@@ -594,7 +599,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <tr><td><strong>注册与输入护栏</strong></td><td>201；重复邮箱 409；弱密码 400；非法 JSON 400；错误 Content-Type 400；跨站 Origin 403</td><td>Set-Cookie 包含 <code>HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800</code>；客户端伪造 <code>role:"admin"</code> 被忽略，仍为普通用户</td></tr>
             <tr><td><strong>登录与会话</strong></td><td>正确 200；错误密码 401；未知邮箱 401 且错误信息完全相同</td><td><code>/api/auth/me</code> 回读用户；重新登录换发新 Cookie；登出 204 后旧 Cookie 调 notes 得到 401，<code>/me</code> 为 <code>{user:null}</code></td></tr>
             <tr><td><strong>D1 笔记与 IDOR</strong></td><td>CRUD 成功；B 用户读/改/删 A 的笔记 → <span class="status-ok">404</span></td><td>管理员对他人私有资源也按 non-owner 处理；越权后 A 重新读取标题/正文保持不变；重新登录后笔记仍在，最后清理测试笔记</td></tr>
-            <tr><td><strong>降级文件 API</strong></td><td>匿名 401；A/B 普通用户、管理员已登录 → <span class="status-warn">503</span> <code>STORAGE_UNAVAILABLE</code></td><td>GET/POST/DELETE 均验证；测试 PNG 上传未写入任何元数据/对象；响应无堆栈信息；管理员概览 <code>files=0, storageBytes=0</code></td></tr>
+            <tr><td><strong>降级文件 API</strong></td><td>匿名 401；A/B 普通用户、管理员已登录 → <span class="status-warn">503</span> <code>STORAGE_UNAVAILABLE</code></td><td>GET 列表、POST 上传、DELETE、GET <code>:id?download=1</code> 均验证；测试 PNG 上传未写入任何元数据/对象；响应无堆栈信息；管理员概览 <code>files=0, storageBytes=0</code></td></tr>
             <tr><td><strong>管理员 RBAC</strong></td><td>错误邀请码 403；正确邀请码注册 <code>admin</code> 201；概览 200；普通用户 403</td><td>概览仅含公开字段（id/email/displayName/role/createdAt），不含 password/hash；<code>recentUsers</code> 只返回 5 个公开键</td></tr>
             <tr><td><strong>静态 Assets 与安全头</strong></td><td><code>/notes</code> 深链直接 200 HTML；未知 API 404 JSON</td><td>静态响应带 <code>Content-Security-Policy</code>（default-src 'self' …）、<code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: DENY</code>；API 响应带 requestId 与 <code>no-store</code></td></tr>
           </tbody>
@@ -689,7 +694,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <tr><td><strong>Web Crypto</strong></td><td class="mono">Workers 内置</td><td>Worker 运行期</td><td><span class="status-ok">原生兼容</span>；PBKDF2-HMAC-SHA256 100,000 次（Workers PBKDF2 迭代上限 100k）、SHA-256、CSPRNG；不引入 bcrypt/argon2 原生模块。</td></tr>
             <tr><td><strong>Vite</strong> + Vue 插件</td><td class="mono">8.4.6 + 6.1.2</td><td>仅开发/构建（Node）</td><td><span class="status-ok">兼容</span>；Vite 8 要求 Node ≥20.19/22.12，本机 Node 26.15.0 满足；产物为浏览器静态文件 + Worker bundle。</td></tr>
             <tr><td><strong>@cloudflare/vite-plugin</strong></td><td class="mono">1.72.4<br>（latest-1）</td><td>仅开发/构建（Node）</td><td><span class="status-warn">刻意不用最新 v2</span>：v2 不读 `wrangler.jsonc`、必须 `cf deploy`，无法满足“Wrangler 部署”；1.72.4 peer 支持 Vite 8.4.6 + wrangler 4.177.0，开发/构建成功并通过 Wrangler 部署。</td></tr>
-            <tr><td><strong>Wrangler</strong></td><td class="mono">4.177.0</td><td>CLI（Node）</td><td><span class="status-ok">兼容</span>；要求 Node ≥22.19；OAuth 登录、D1 migration、Secret、workers.dev 部署全部成功；启动时间 16 ms。</td></tr>
+            <tr><td><strong>Wrangler</strong></td><td class="mono">4.177.0</td><td>CLI（Node）</td><td><span class="status-ok">兼容</span>；要求 Node ≥22.19；OAuth 登录、D1 migration、Secret、workers.dev 部署全部成功；启动时间 {{DEPLOY_STARTUP}} ms。</td></tr>
             <tr><td><strong>@cloudflare/vitest-plugin</strong></td><td class="mono">1.13.2</td><td>仅测试（workerd）</td><td><span class="status-ok">官方新包</span>；取代已弃用的 `@cloudflare/vitest-pool-workers`，支持 Vitest ^4.1/^5；测试在 workerd 内用本地 D1/R2 模拟绑定。</td></tr>
             <tr><td><strong>Vitest</strong> / happy-dom / Vue Test Utils</td><td class="mono">4.1.12 / 21.0.4 / 2.6.0</td><td>仅测试</td><td><span class="status-ok">兼容</span>；worker 测试与前端测试分别两份配置；不进生产 bundle。</td></tr>
             <tr><td><strong>TypeScript</strong> / vue-tsc</td><td class="mono">5.9.3 / 3.4.5</td><td>仅类型检查</td><td><span class="status-ok">兼容</span>；刻意固定成熟 TS 5.9，而不是 7.x 原生重写，避免 Vue 类型工具链风险。</td></tr>
@@ -723,7 +728,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
         <table>
           <thead><tr><th>产品</th><th>免费套餐额度（Workers Free 账号）</th><th>超出后会发生什么</th><th>本项目的实际状态 / 提醒</th></tr></thead>
           <tbody>
-            <tr><td><strong>Workers</strong></td><td>100,000 请求/天（UTC 0 点重置）；<strong>10 ms CPU/次</strong>；128 MB 内存；50 子请求/次；静态资源请求免费不限量；静态资源文件 20,000 个/版本、单文件 ≤25 MiB。</td><td>每日请求耗尽返回 1027；CPU 超限通常 1102 等。<strong>免费套餐不会自动转成付费</strong>，要继续服务需升级 Workers Paid（$5/月起）或优化。</td><td>当前全部请求远低于额度。PBKDF2 100k 与 multipart 解析是最重 CPU 路径；公网注册/登录/空 multipart 503 已成功，但若做高并发需监控 CPU（Dashboard Metrics / Wrangler 指标）。本报告不把“启动 16 ms”当作请求 CPU 实测。</td></tr>
+            <tr><td><strong>Workers</strong></td><td>100,000 请求/天（UTC 0 点重置）；<strong>10 ms CPU/次</strong>；128 MB 内存；50 子请求/次；静态资源请求免费不限量；静态资源文件 20,000 个/版本、单文件 ≤25 MiB。</td><td>每日请求耗尽返回 1027；CPU 超限通常 1102 等。<strong>免费套餐不会自动转成付费</strong>，要继续服务需升级 Workers Paid（$5/月起）或优化。</td><td>当前全部请求远低于额度。PBKDF2 100k 与 multipart 解析是最重 CPU 路径；公网注册/登录/降级文件 503 已成功，但若做高并发需监控 CPU（Dashboard Metrics / Wrangler 指标）。本报告不把“启动 {{DEPLOY_STARTUP}} ms”当作请求 CPU 实测。</td></tr>
             <tr><td><strong>D1</strong></td><td>5,000,000 行读取/天；100,000 行写入/天；5 GB 总存储；10 个数据库；单库最大 500 MB；7 天 Time Travel。</td><td>日读写或存储超限时，D1 查询失败，需等 UTC 重置、清理数据或升级 Workers Paid（付费行读写额度见官方 D1 Pricing）。</td><td>当前仅测试账号/少量笔记；Demo 每次笔记写入约 1 行，会话/管理员统计另有少量读写。开放注册与反复登录会消耗写入额度；垃圾账号可能积累，需要 Turnstile/限流与定期清理。</td></tr>
             <tr><td><strong>R2 Standard</strong></td><td>10 GB-month/月；Class A（写/列举等）1,000,000 次/月；Class B（读/头请求等）10,000,000 次/月；外网出口流量免费；<strong>仅 Standard 存储类适用</strong>。</td><td><strong>R2 是订阅制的按量计费</strong>：激活时要有效付款方式，并授权超出免费额度后按月自动扣费，直至取消；不会因免费额度用完自动停。<strong>当前未激活 → 用量/费用 $0。</strong></td><td>完整模式的应用护栏：单文件 2 MiB、每账号 20 文件、25 MiB 存储、4 种格式。每个账号可占 25 MiB，1000 个账号就可能超出 10 GB 免费存储；需要全局总量保护与账单告警。</td></tr>
             <tr><td><strong>Secrets / 环境变量</strong></td><td>Worker 变量 + Secret 合计 64 个上限，单个 ≤5 KB；Secret 不显示在日志/前端。</td><td>超 64 个需合并配置；没有独立“Secret 免费层费用”。</td><td>当前 Secret 仅 `ADMIN_INVITE_CODE` 1 个；其他为普通 vars（ENVIRONMENT、STORAGE_MODE、三个限额）。</td></tr>
@@ -779,6 +784,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>RBAC：</strong>客户端传来的 <code>role</code> 被忽略；管理员只能通过后端 Secret 邀请码获得；普通用户管理 API 403；管理员不能读他人笔记/文件（404）。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>CSRF：</strong>非安全方法校验 Origin 与请求同源；Cookie SameSite=Lax；错误内容类型/非法 JSON 被拒。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>上传（完整模式）：</strong>2 MiB 上限、MIME + 魔数双检、拒绝 SVG/HTML/可执行、随机对象键、私有 R2 仅经鉴权流式读取、写入 D1 失败补偿删除对象、每人 20 文件/25 MiB 配额。</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>失败关闭与 R2 故障语义：</strong>健康检查仅确认 <code>status=ok · mode=full · storage=ok</code> 才展示上传入口；完整模式缺 <code>FILES</code> 或 R2 I/O 异常返回 503 与通用 JSON，不泄露内部信息、不回退成虚假的“健康降级”；R2 故障时上传/下载/删除不丢既有数据，D1 元数据列表仍可读。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>响应头与日志：</strong>静态 CSP 等安全头实测存在；API 统一 no-store/nosniff/DENY；JSON 访问日志不含密码、Cookie、token、邀请码；内部异常不返回堆栈。</span></li>
             <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg><span><strong>秘密管理：</strong>生产 <code>ADMIN_INVITE_CODE</code> 是 Workers Secret（后台显示类型 secret_text，不显示值）；本机 <code>.dev.vars</code> 被忽略；仓库扫描无密钥。</span></li>
           </ul>
@@ -820,7 +826,7 @@ npm install
 Copy-Item .dev.vars.example .dev.vars
 <span class="c"># 编辑 .dev.vars：ADMIN_INVITE_CODE=足够长的随机值</span>
 npm run dev
-<span class="c"># 另开终端：47 项本地测试 + 完整模式 14 项浏览器 E2E</span>
+<span class="c"># 另开终端：53 项本地测试 + 完整模式 14 项浏览器 E2E</span>
 npm test
 npm run test:e2e</pre>
         </div>
@@ -869,9 +875,9 @@ npm run deploy:full
         <table>
           <thead><tr><th>你的目标</th><th>判定</th><th>依据</th><th>前置条件 / 建议</th></tr></thead>
           <tbody>
-            <tr><td><strong>Vue 3 + Hono 统一部署到 Cloudflare Workers</strong></td><td><span class="status-ok">可行 · 已实测公网</span></td><td>同域 workers.dev 页面 + API；真实运行时；无 Node 长驻；Worker 启动 16 ms；两个入口都通过真实 Chrome/HTTP 验证。</td><td>直接采用当前工程结构即可。</td></tr>
+            <tr><td><strong>Vue 3 + Hono 统一部署到 Cloudflare Workers</strong></td><td><span class="status-ok">可行 · 已实测公网</span></td><td>同域 workers.dev 页面 + API；真实运行时；无 Node 长驻；Worker 启动 {{DEPLOY_STARTUP}} ms；两个入口都通过真实 Chrome/HTTP 验证。</td><td>直接采用当前工程结构即可。</td></tr>
             <tr><td><strong>D1 持久化 + SQL migrations + 后端认证/RBAC</strong></td><td><span class="status-ok">可行 · 已实测公网</span></td><td>远程 D1 写入/回读；跨用户 404；普通用户 403；管理员邀请码 Secret；公网 E2E 刷新/重新登录后数据保持。</td><td>注意免费日读写额度；生产补限流、邮箱验证、MFA、监控。</td></tr>
-            <tr><td><strong>R2 私有文件、2 MiB、四种格式、权限隔离</strong></td><td><span class="status-warn">技术可行 · 仅本地绑定实测</span></td><td>本地 Worker 集成 25 项中的文件 7 项 + 浏览器 E2E 文件上传/下载/删除全绿；公网按你的选择停用。</td><td><strong>先在 Cloudflare 激活 R2（付款方式 + 超额授权）</strong>，建桶后 `npm run deploy:full`，再跑远程冒烟/E2E 才算完成。</td></tr>
+            <tr><td><strong>R2 私有文件、2 MiB、四种格式、权限隔离</strong></td><td><span class="status-warn">技术可行 · 仅本地绑定实测</span></td><td>本地 Worker 集成 27 项（文件 7 + 存储韧性 2）+ 浏览器 E2E 14 项的文件上传/下载/删除全绿；公网按你的选择停用并失败关闭。</td><td><strong>先在 Cloudflare 激活 R2（付款方式 + 超额授权）</strong>，建桶后 `npm run deploy:full`，再跑远程冒烟/E2E 才算完成。</td></tr>
             <tr><td><strong>不依赖本机电脑 24 小时公网访问</strong></td><td><span class="status-ok">可行 · Workers 已托管</span></td><td>workers.dev 边缘响应；本机关闭后链接仍由 Cloudflare 提供（页面/认证/笔记/RBAC 可用）；不依赖本机文件系统或常驻进程。</td><td>免费 Workers 每日 100k 请求/10ms CPU；D1 超限会报错；R2 激活后超额会扣费。需要 SLA 时升级并做监控。</td></tr>
             <tr><td><strong>严格“完全免费且不绑定任何付款方式”的完整 R2</strong></td><td><span class="status-no">当前账号不可行</span></td><td>R2 控制台结账流程要求卡/PayPal 等付款方式并授权超额计费；Workers+D1 降级版可 $0 运行但功能受限。</td><td>选项：保持降级演示；或完成 R2 订阅并在免费额度/护栏内使用；或另行评估替换存储方案（需你明确同意并重新设计，不擅自替换）。</td></tr>
             <tr><td><strong>作为真实生产业务系统直接开放</strong></td><td><span class="status-warn">原型可行 · 生产需加固</span></td><td>安全与功能骨干成立，但无登录限流、验证码、邮箱验证、找回密码、MFA、病毒扫描、全局配额、告警与备份演练。</td><td>先按下方清单补生产化能力，再考虑真实用户与敏感数据。</td></tr>

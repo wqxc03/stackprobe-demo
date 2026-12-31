@@ -21,8 +21,11 @@ const isDragging = ref(false);
 const clientError = ref("");
 const confirmDeleteId = ref<string | null>(null);
 const deletingId = ref<string | null>(null);
+const retryingHealth = ref(false);
 
 const limits = computed(() => health.limits);
+const storageAvailable = computed(() => health.isStorageAvailable);
+const healthPending = computed(() => health.checkedAt === null || health.loading);
 const errorText = computed(() => clientError.value || filesStore.error || "");
 const maxUploadMiB = computed(() => limits.value.maxUploadBytes / (1024 * 1024));
 const maxStorageMiB = computed(() => limits.value.maxStoragePerUserBytes / (1024 * 1024));
@@ -71,12 +74,25 @@ async function loadFiles(): Promise<void> {
   }
 }
 
+async function retryHealth(): Promise<void> {
+  if (retryingHealth.value) return;
+  retryingHealth.value = true;
+  try {
+    await health.check();
+    if (health.isStorageAvailable) {
+      await loadFiles();
+    }
+  } finally {
+    retryingHealth.value = false;
+  }
+}
+
 async function uploadCandidate(file: File): Promise<void> {
   if (filesStore.uploading) return;
   clientError.value = "";
   confirmDeleteId.value = null;
-  if (health.isDegraded) {
-    clientError.value = "当前部署处于降级模式，R2 文件功能已停用。";
+  if (!health.isStorageAvailable) {
+    clientError.value = "当前无法确认 R2 存储可用，文件上传入口不可用。";
     return;
   }
   const problem = validateUploadCandidate(file, limits.value);
@@ -148,7 +164,7 @@ async function confirmDelete(file: FileRecord): Promise<void> {
 
 onMounted(async () => {
   await health.ensureChecked();
-  if (health.isDegraded) {
+  if (!health.isStorageAvailable) {
     return;
   }
   await loadFiles();
@@ -163,16 +179,20 @@ onMounted(async () => {
           <span class="eyebrow">R2 · Private object storage</span>
           <h1 class="page-title">私有文件柜</h1>
           <p v-if="health.isDegraded" class="page-lead">当前公网部署处于降级模式：R2 未开通，文件上传与下载暂时停用。认证与 D1 私有笔记仍真实可用，本页不会调用上传接口。</p>
+          <p v-else-if="!storageAvailable" class="page-lead">
+            {{ healthPending ? "正在确认 R2 存储状态；在健康检查明确返回完整 R2 可用之前，本页不会渲染上传入口或声明云存储在线。" : "未能确认 R2 存储可用，文件入口已隐藏。请重试健康检查；只有 mode=full 且 storage=ok 时才会加载文件柜。" }}
+          </p>
           <p v-else class="page-lead">图片和 PDF 直接写入私有 R2 桶，不暴露公开直链。每次预览、下载或删除，都必须先通过 Worker 的会话校验与归属校验。</p>
         </div>
         <div class="page-chips">
-          <span class="meta-chip"><Icon name="layers" :size="15" /> 存储 <strong>{{ health.isDegraded ? "R2 未开通（降级）" : "Cloudflare R2" }}</strong></span>
+          <span class="meta-chip"><Icon name="layers" :size="15" /> 存储 <strong>{{ storageAvailable ? "Cloudflare R2" : health.isDegraded ? "R2 未开通（降级）" : healthPending ? "R2 状态待确认" : "R2 状态不可用" }}</strong></span>
           <span class="meta-chip">
             <Icon name="fileText" :size="15" />
             <template v-if="health.isDegraded">文件功能 <strong>已停用</strong></template>
+            <template v-else-if="!storageAvailable">文件功能 <strong>{{ healthPending ? "确认中" : "已隐藏" }}</strong></template>
             <template v-else>共 <strong>{{ filesStore.files.length }}</strong> 个</template>
           </span>
-          <span class="meta-chip"><Icon name="lock" :size="15" /> {{ health.isDegraded ? "/api/files/* → 503" : "Bucket 不公开" }}</span>
+          <span class="meta-chip"><Icon name="lock" :size="15" /> {{ health.isDegraded ? "/api/files/* → 503" : storageAvailable ? "Bucket 不公开" : healthPending ? "等待健康检查" : "健康检查未通过" }}</span>
         </div>
       </header>
 
@@ -190,6 +210,37 @@ onMounted(async () => {
         </ul>
         <div class="degraded-file-actions">
           <RouterLink to="/notes" class="btn btn-primary">去写 D1 笔记 <Icon name="arrowRight" :size="17" /></RouterLink>
+          <RouterLink to="/" class="btn btn-outline">返回总览</RouterLink>
+        </div>
+      </section>
+
+      <section v-else-if="!storageAvailable" class="panel degraded-file-panel files-unavailable-panel" data-testid="files-unavailable">
+        <span class="empty-icon"><Icon :name="healthPending ? 'refresh' : 'alert'" :size="26" /></span>
+        <span class="eyebrow">{{ healthPending ? "Checking cloud storage" : "Storage status unavailable" }}</span>
+        <h2>{{ healthPending ? "正在确认 R2 存储状态…" : "暂时无法确认 R2 存储状态" }}</h2>
+        <p v-if="healthPending">
+          健康检查尚未完成。在明确确认 <span class="mono">mode=full</span> 且 <span class="mono">storage=ok</span> 之前，本页不会渲染上传控件、文件输入，也不会显示云存储在线文案。
+        </p>
+        <p v-else>
+          {{ health.error || "健康检查未通过或网络异常，无法确认完整 R2 可用。" }} 文件上传、预览、下载与删除入口均已隐藏；D1 私有笔记仍可正常使用。请稍后重试健康检查。
+        </p>
+        <ul class="degraded-file-facts">
+          <li><Icon name="checkCircle" :size="17" /> 失败关闭（fail-closed）：未得到肯定健康结果时，不展示上传入口</li>
+          <li><Icon name="checkCircle" :size="17" /> 认证、D1 笔记与管理概览不受影响</li>
+          <li><Icon name="alert" :size="17" /> 只有 <span class="mono">status=ok · mode=full · database=ok · storage=ok</span> 才进入完整文件柜</li>
+        </ul>
+        <div class="degraded-file-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            :disabled="retryingHealth"
+            data-testid="files-retry-health"
+            @click="retryHealth"
+          >
+            <span v-if="retryingHealth" class="spinner" aria-hidden="true"></span>
+            {{ retryingHealth ? "正在重新检测…" : "重新检测存储状态" }}
+          </button>
+          <RouterLink to="/notes" class="btn btn-outline">去写 D1 笔记</RouterLink>
           <RouterLink to="/" class="btn btn-outline">返回总览</RouterLink>
         </div>
       </section>

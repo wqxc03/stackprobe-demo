@@ -27,19 +27,21 @@ healthRoutes.get("/health", async (c) => {
   }
 
   if (storageMode === "full") {
-    try {
-      // A read-only probe confirms the binding is reachable without writing an object.
-      await env.FILES.head("system/health-probe");
-      storageOk = true;
-    } catch (error) {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          event: "health_storage_error",
-          requestId: getRequestId(c),
-          errorName: error instanceof Error ? error.name : "UnknownError",
-        }),
-      );
+    if (env.FILES) {
+      try {
+        // A read-only probe confirms the binding is reachable without writing an object.
+        await env.FILES.head("system/health-probe");
+        storageOk = true;
+      } catch (error) {
+        console.error(
+          JSON.stringify({
+            level: "error",
+            event: "health_storage_error",
+            requestId: getRequestId(c),
+            errorName: error instanceof Error ? error.name : "UnknownError",
+          }),
+        );
+      }
     }
   }
 

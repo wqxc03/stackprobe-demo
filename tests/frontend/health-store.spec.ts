@@ -49,6 +49,7 @@ describe("health store modes", () => {
     expect(store.isHealthy).toBe(true);
     expect(store.isDegraded).toBe(false);
     expect(store.isOperational).toBe(true);
+    expect(store.isStorageAvailable).toBe(true);
     expect(store.error).toBeNull();
     expect(store.loading).toBe(false);
   });
@@ -61,6 +62,7 @@ describe("health store modes", () => {
     expect(store.isHealthy).toBe(false);
     expect(store.isDegraded).toBe(true);
     expect(store.isOperational).toBe(true);
+    expect(store.isStorageAvailable).toBe(false);
     expect(store.error).toBeNull();
   });
 
@@ -75,6 +77,7 @@ describe("health store modes", () => {
     expect(store.isHealthy).toBe(false);
     expect(store.isDegraded).toBe(false);
     expect(store.isOperational).toBe(false);
+    expect(store.isStorageAvailable).toBe(false);
     expect(store.error).toContain("异常");
   });
 
@@ -85,6 +88,25 @@ describe("health store modes", () => {
     await store.check();
     expect(store.health).toBeNull();
     expect(store.isOperational).toBe(false);
+    expect(store.isStorageAvailable).toBe(false);
     expect(store.error).toBe("无法连接到服务");
+  });
+
+  it("keeps storage unavailable before the first probe resolves and whenever the probe is not a confirmed full healthy response", async () => {
+    let resolveProbe: ((value: HealthResponse) => void) | undefined;
+    const pending = new Promise<HealthResponse>((resolve) => {
+      resolveProbe = resolve;
+    });
+    vi.mocked(healthApi.fetchHealth).mockReturnValue(pending);
+    const store = useHealthStore();
+    expect(store.isStorageAvailable).toBe(false);
+    expect(store.isOperational).toBe(false);
+    const checking = store.check();
+    expect(store.isStorageAvailable).toBe(false);
+    expect(store.isOperational).toBe(false);
+    resolveProbe?.(fullResponse);
+    await checking;
+    expect(store.isStorageAvailable).toBe(true);
+    expect(store.isOperational).toBe(true);
   });
 });

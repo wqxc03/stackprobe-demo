@@ -14,7 +14,7 @@
 
 | 能力 | 本地完整模式（本地绑定） | 公网 `workers.dev` |
 | --- | --- | --- |
-| Vue 3 页面 + 路由守卫 + Pinia | 通过，Playwright 桌面 1440 / 移动 390 | 通过，Playwright 12 步 |
+| Vue 3 页面 + 路由守卫 + Pinia | 通过，Playwright 桌面 1440 / 移动 390 | 通过，Playwright 13 步（含健康检查延迟/503 fail-closed） |
 | Hono `/api/*` + 同域静态 Assets | 通过 | 通过（真实 Workers Runtime） |
 | 注册、登录、登出、PBKDF2、D1 会话 | 通过 | 通过 |
 | 私有笔记 CRUD + 跨账号隔离 | 通过 | 通过 |
@@ -23,7 +23,7 @@
 | R2 上传 / 预览 / 下载 / 删除 / 配额 / 魔数 | 通过（本地 R2 模拟绑定） | **未启用：503 `STORAGE_UNAVAILABLE`** |
 | `GET /api/health` | `mode=full, status=ok, storage=ok` | `mode=degraded, status=degraded, storage=disabled` |
 
-自动化结果：Worker 集成测试 **25/25**、前端单测 **22/22**、本地完整模式浏览器 E2E **14/14**、远程 API 冒烟 **11/11**、远程浏览器 E2E **12/12**。证据在 [`docs/evidence/`](docs/evidence/)。
+自动化结果：Worker 集成测试 **27/27**、前端单测 **26/26**、本地完整模式浏览器 E2E **14/14**、远程 API 冒烟 **11/11**、远程浏览器 E2E **13/13**。证据在 [`docs/evidence/`](docs/evidence/)。
 
 > 公网演示的浏览器测试使用了本机 Clash 代理 + [`scripts/doh-tunnel.mjs`](scripts/doh-tunnel.mjs)：本机系统 DNS 将 `*.workers.dev` 污染成了无关 IP，直连 Chrome 会报 `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`。该脚本只做本机验证（DoH 解析真实 Cloudflare IP，再经已有本地代理 CONNECT），不参与应用运行，也不会修改系统设置。普通公网环境或开启代理远程 DNS 的浏览器可直接访问。
 
@@ -132,7 +132,7 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
 | `npm run dev` | 本地完整模式（Vite + Cloudflare Vite plugin；本地 D1 migration + 本地 R2 模拟） |
 | `npm run build` | `typecheck` + `vite build`，输出 `dist/worker` 与 `dist/client` |
 | `npm run preview` | 构建后预览构建产物 |
-| `npm test` | Worker 集成测试（25）+ 前端单测（22） |
+| `npm test` | Worker 集成测试（27）+ 前端单测（26） |
 | `npm run test:e2e` | 真实 Chrome E2E；自动读取目标 `/api/health` 的 `mode`，适配完整/降级两种目标 |
 | `npm run smoke:remote` | 远程 API 冒烟（需环境变量 `BASE_URL`、`ADMIN_INVITE_CODE`） |
 | `npm run db:migrate:local` / `db:migrate:remote` | 应用 D1 SQL migrations |
@@ -156,6 +156,10 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
   - 首页 hero、实时拓扑、验证矩阵 R2 卡片、端点列表、护栏区、CTA 与文件柜都显示“降级演示 / R2 未开通”；文件柜不渲染上传控件。
   - 认证、D1 笔记、管理员 RBAC 概览正常工作。
 - 为什么这样设计：即使配置里误留了 R2 绑定，只要 `STORAGE_MODE=degraded` 也会强制禁用文件 API（有 Worker 集成测试）。
+- **失败关闭（fail-closed）语义**：
+  - 完整模式（未设置 `STORAGE_MODE=degraded`）如果缺少 `FILES` 绑定或 R2 `head` 抛错，`/api/health` 返回 HTTP 503、`mode: "full"`、`status: "degraded"`、`checks.storage: "error"`——不会把配置错误/故障伪装成“健康降级”；已登录文件上传/读取/删除返回结构化 503 `STORAGE_UNAVAILABLE`，不泄露内部错误，也不新增孤立元数据。
+  - R2 I/O 故障期间，`GET /api/files` 的 D1 元数据列表仍返回 200（便于排查/恢复与保持数据可见），但上传、下载、删除均 503，原元数据与对象保持不变等待重试；这是有测试锁定的显式取舍。
+  - 前端只有在健康检查明确确认 `status=ok && mode=full && checks.database=ok && checks.storage=ok` 后才渲染上传控件、文件输入与文件拖放区；健康检查进行中、失败、完整模式存储异常时显示 `files-unavailable` 说明面板，不出现上传入口或“Cloudflare R2 在线/正常”文案。
 
 ### 5.2 激活 R2 后的完整模式
 
@@ -246,7 +250,7 @@ npm run dev          # 先应用本地 D1 migration，再启动 Vite + 本地 Wo
 
 ```powershell
 # 1) 本地完整模式自动化
-npm test                  # Worker 25 + 前端 22
+npm test                  # Worker 27 + 前端 26
 npm run typecheck
 npm run build
 npm run dev               # 另一个终端
@@ -280,10 +284,10 @@ npm run test:e2e
 
 测试覆盖：
 
-- Worker 25：health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2。
-- 前端 22：http 6、format 4、upload 2、auth store 3、notes store 3、health store 4。
+- Worker 27：health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性与故障语义 2。
+- 前端 26：http 6、format 4、upload 2、auth store 3、notes store 3、health store 5、FilesPage fail-closed 组件 3。
 - 本地 E2E 14：完整 R2 上传预览下载删除、笔记、RBAC、路由守卫、移动端。
-- 远程 smoke 11 + E2E 12：真实部署的认证、D1 持久化、越权 404、RBAC 403、降级 401/503、静态 SPA 深链与安全头、移动端无横向溢出。
+- 远程 smoke 11 + E2E 13：真实部署的认证、D1 持久化、越权 404、RBAC 403、降级 401/503、健康检查延迟/503 时文件入口 fail-closed（不渲染 file-input / file-pick-btn / dropzone，也不显示 Cloudflare R2 文案）、静态 SPA 深链与安全头、移动端无横向溢出。
 
 ---
 

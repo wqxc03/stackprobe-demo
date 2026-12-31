@@ -22,6 +22,18 @@ function fileNotFound(): AppError {
   return notFound("FILE_NOT_FOUND", "文件不存在或无权访问");
 }
 
+function storageUnavailable(): AppError {
+  return new AppError(503, "STORAGE_UNAVAILABLE", "对象存储暂时不可用，请稍后重试");
+}
+
+function logStorageFailure(operation: string, ownerId: string, error: unknown): void {
+  logEvent("error", "storage_operation_failed", {
+    operation,
+    ownerId,
+    errorName: error instanceof Error ? error.name : "UnknownError",
+  });
+}
+
 export async function listOwnFiles(
   env: AppBindings,
   ownerId: string,
@@ -91,16 +103,21 @@ export async function uploadOwnFile(
     created_at: createdAt,
   };
 
-  await env.FILES.put(objectKey, payload, {
-    httpMetadata: {
-      contentType: spec.contentType,
-      cacheControl: "private, no-store",
-    },
-    customMetadata: {
-      ownerId,
-      uploadId: id,
-    },
-  });
+  try {
+    await env.FILES.put(objectKey, payload, {
+      httpMetadata: {
+        contentType: spec.contentType,
+        cacheControl: "private, no-store",
+      },
+      customMetadata: {
+        ownerId,
+        uploadId: id,
+      },
+    });
+  } catch (error) {
+    logStorageFailure("upload", ownerId, error);
+    throw storageUnavailable();
+  }
 
   try {
     await insertUpload(env.DB, row);
@@ -142,7 +159,13 @@ export async function openOwnFile(
   if (!row) {
     throw fileNotFound();
   }
-  const object = await env.FILES.get(row.object_key);
+  let object: R2ObjectBody | null;
+  try {
+    object = await env.FILES.get(row.object_key);
+  } catch (error) {
+    logStorageFailure("download", ownerId, error);
+    throw storageUnavailable();
+  }
   if (!object) {
     throw fileNotFound();
   }
@@ -164,8 +187,13 @@ export async function deleteOwnFile(
     throw fileNotFound();
   }
 
-  // Delete the object first. If this throws, the metadata row remains intact for a retry.
-  await env.FILES.delete(row.object_key);
+  // Delete the object first. If storage is unavailable, keep the metadata row for a retry.
+  try {
+    await env.FILES.delete(row.object_key);
+  } catch (error) {
+    logStorageFailure("delete", ownerId, error);
+    throw storageUnavailable();
+  }
   const deleted = await deleteUploadByIdForOwner(env.DB, fileId, ownerId);
   if (!deleted) {
     throw fileNotFound();

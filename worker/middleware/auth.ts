@@ -33,7 +33,7 @@ export const adminOnly: MiddlewareHandler<AppEnv> = async (c, next) => {
 };
 
 export const requireStorage: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (getStorageMode(c.env) !== "full") {
+  if (getStorageMode(c.env) !== "full" || !c.env.FILES) {
     throw serviceUnavailable(
       "STORAGE_UNAVAILABLE",
       "当前部署未启用 R2 文件存储，文件上传与下载不可用。",
