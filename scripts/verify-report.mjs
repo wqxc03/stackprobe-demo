@@ -90,6 +90,22 @@ try {
         return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
       })
       .map((element) => ({ tag: element.tagName.toLowerCase(), className: element.className, id: element.id }));
+    const codeBlocks = [...document.querySelectorAll("pre.code")].map((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      clippedPx: Math.max(0, element.scrollWidth - element.clientWidth),
+      preview: (element.textContent || "").trim().slice(0, 42),
+    }));
+    const costFirstColumn = [...document.querySelectorAll("#costs table tr td:first-child, #costs table tr th:first-child")].map((element) => {
+      const style = getComputedStyle(element);
+      return {
+        text: (element.textContent || "").replace(/\s+/g, " ").trim(),
+        whiteSpace: style.whiteSpace,
+        overflowWrap: style.overflowWrap,
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      };
+    });
     return {
       title: document.title,
       h1: document.querySelector("h1")?.textContent?.trim(),
@@ -120,6 +136,8 @@ try {
       progressElements: document.querySelectorAll(".progress").length,
       fixedOverlays,
       bannerTextContrast,
+      codeBlocks,
+      costFirstColumn,
     };
   });
 
@@ -135,6 +153,12 @@ try {
   assert.deepEqual(facts.fixedOverlays, [], `viewport-fixed overlays could cover report content: ${JSON.stringify(facts.fixedOverlays)}`);
   const lowContrastText = facts.bannerTextContrast.filter((item) => item.contrast < 4.5);
   assert.deepEqual(lowContrastText, [], `final banner text below WCAG AA contrast: ${JSON.stringify(lowContrastText)}`);
+  const clippedCode = facts.codeBlocks.filter((block) => block.clippedPx > 1);
+  assert.deepEqual(clippedCode, [], `code blocks are clipped horizontally in the preview: ${JSON.stringify(clippedCode)}`);
+  const brokenCostLabels = facts.costFirstColumn.filter(
+    (label) => label.whiteSpace !== "nowrap" || label.overflowWrap === "anywhere" || label.scrollWidth > label.clientWidth + 1,
+  );
+  assert.deepEqual(brokenCostLabels, [], `cost table first-column labels must stay intact without mid-word breaks or clipping: ${JSON.stringify(brokenCostLabels)}`);
   assert.deepEqual(consoleErrors, []);
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(externalRequests, [], `report should not fetch external resources at load: ${externalRequests.join(", ")}`);
@@ -175,6 +199,8 @@ try {
     htmlBytes: fs.statSync(reportPath).size,
     finalBannerMinContrast: Math.min(...facts.bannerTextContrast.map((item) => item.contrast)),
     fixedOverlays: facts.fixedOverlays.length,
+    codeBlocksClipped: clippedCode.length,
+    costLabelsIntact: brokenCostLabels.length === 0,
     screenshots: fs.readdirSync(shotDir).filter((name) => name.endsWith(".png")),
   }, null, 2));
 } finally {

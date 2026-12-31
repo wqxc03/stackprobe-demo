@@ -9,9 +9,11 @@
   "externalRequestsAtLoad": 0,
   "consoleErrors": 0,
   "pageErrors": 0,
-  "htmlBytes": 984078,
+  "htmlBytes": 984265,
   "finalBannerMinContrast": 9.54,
   "fixedOverlays": 0,
+  "codeBlocksClipped": 0,
+  "costLabelsIntact": true,
   "screenshots": [
     "report-architecture.png",
     "report-costs.png",
