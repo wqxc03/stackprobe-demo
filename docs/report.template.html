@@ -222,6 +222,7 @@ pre.code .f{color:#ffe08a}
 .final-banner .kicker{color:#b4c8c1}
 .final-banner h3{position:relative;margin-top:8px;font:800 clamp(1.6rem,2.8vw,2.2rem)/1.25 var(--serif);letter-spacing:-.02em;max-width:37rem}
 .final-banner p{position:relative;margin-top:9px;max-width:44rem;color:#bccfc8;font-size:.9rem;line-height:1.82}
+.final-banner strong{color:#fff}
 .checklist.prod{counter-reset:item;display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin-top:8px}
 .checklist.prod li{counter-increment:item;padding:8px 0;border-bottom:1px dashed rgba(219,209,191,.65);font-size:.86rem}
 .checklist.prod li::before{content:counter(item,decimal-leading-zero);flex:none;font:700 .65rem/1.7 var(--mono);color:var(--accent-d);width:24px}
@@ -292,8 +293,6 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="progress" id="progress" aria-hidden="true"></div>
-
 <header class="masthead" id="top">
   <div class="wrap">
     <div class="topline">
@@ -422,7 +421,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
           <thead><tr><th>模式</th><th>运行位置 / 绑定</th><th>健康响应</th><th>文件 API</th><th>当前验证状态</th></tr></thead>
           <tbody>
             <tr><td><strong>本地完整模式</strong></td><td>你的电脑；Vite + workerd + <strong>本地模拟 D1 / R2 绑定</strong>（<code>npm run dev</code>）</td><td><code>status=ok</code> · <code>mode=full</code> · storage=<code>ok</code></td><td><span class="status-ok">完整可用</span>（本地模拟）</td><td>Worker 集成 27、前端 32、本地 E2E 14；<strong>不是公网 R2 实测</strong></td></tr>
-            <tr><td><strong>公网降级回退（保留，当前未部署）</strong></td><td>Cloudflare Workers + 真实 D1；无 R2 绑定；<code>STORAGE_MODE=degraded</code>，命令 <code>npm run deploy:degraded</code></td><td><code>status=degraded</code> · <code>mode=degraded</code> · storage=<code>disabled</code></td><td><span class="status-warn">临时停用</span> 匿名 401；已登录 503 <code>STORAGE_UNAVAILABLE</code></td><td>历史降级验收已归档；故障/回退逻辑保留测试，当前主链接为完整模式</td></tr>
+            <tr><td><strong>公网降级回退（保留，当前未部署）</strong></td><td>Cloudflare Workers + 真实 D1；无 R2 绑定；<code>STORAGE_MODE=degraded</code>，命令 <code>npm run deploy:degraded</code></td><td><code>status=degraded</code> · <code>mode=degraded</code> · storage=<code>disabled</code></td><td><span class="status-warn">临时停用</span> 匿名 401；已登录 503 <code>STORAGE_UNAVAILABLE</code></td><td>历史降级远程证据归档于 Git 提交 <code>1be0393</code> 及更早；故障/回退逻辑保留测试，当前主链接为完整模式</td></tr>
             <tr><td><strong>公网完整模式（当前链接）</strong></td><td>Cloudflare Workers + 真实 D1 + <strong>真实 R2 桶 stackprobe-demo-files</strong> + Assets；<code>npm run deploy</code></td><td><code>status=ok</code> · <code>mode=full</code> · database=<code>ok</code> · storage=<code>ok</code></td><td><span class="status-ok">真实 R2 全可用</span> 上传/预览/下载/删除/配额/魔数</td><td><strong>公网 API 冒烟 11/11 + 公网 Chrome E2E 14/14（真实 full 分支）</strong></td></tr>
           </tbody>
         </table>
@@ -581,7 +580,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
           </tbody>
         </table>
       </div>
-      <p class="table-note">计数口径：Worker 27 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性/故障语义 2；前端 32 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 5、FilesPage fail-closed 3、AppHeader 导航 2、RegisterPage 文案 2、AdminPage 指标 2。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言；最终公网目标为 full。早期降级阶段的历史 E2E 11/13 日志仍保留，不混入当前结论。</p>
+      <p class="table-note">计数口径：Worker 27 项包含 health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性/故障语义 2；前端 32 项包含 HTTP 封装 6、格式化 4、上传预检 2、auth Store 3、notes Store 3、health Store 5、FilesPage fail-closed 3、AppHeader 导航 2、RegisterPage 文案 2、AdminPage 指标 2。远程与本地 E2E 使用同一个脚本，按目标 <code>/api/health</code> 的 <code>mode</code> 自动切换完整/降级断言；最终公网目标为 full。早期降级阶段的远程 JSON/日志/截图已被最终 full 结果覆盖，完整归档在 Git 历史（提交 <code>1be0393</code> 及更早）；工作区 <code>docs/evidence/remote</code> 仅含最终完整模式结果，本地降级/红绿测试日志仍保留在 <code>docs/evidence</code> 根目录。</p>
 
       <div class="callout good">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 12 4 4 10-10"/></svg>
@@ -598,7 +597,7 @@ footer h2{font:800 1.4rem/1.3 var(--serif);color:var(--ink)}
             <tr><td><strong>注册与输入护栏</strong></td><td>201；重复邮箱 409；弱密码 400；非法 JSON 400；错误 Content-Type 400；跨站 Origin 403</td><td>Set-Cookie 含 <code>HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800</code>；客户端伪造 <code>role:"admin"</code> 被忽略，仍为普通用户</td></tr>
             <tr><td><strong>登录与会话</strong></td><td>正确 200；错误密码 401；未知邮箱 401 且错误信息完全相同</td><td><code>/api/auth/me</code> 回读用户；重新登录换发新 Cookie；登出 204 后旧 Cookie 调 notes 得到 401，<code>/me</code> 为 <code>{user:null}</code></td></tr>
             <tr><td><strong>D1 笔记与 IDOR</strong></td><td>CRUD 成功；B 用户读/改/删 A 的笔记 → <span class="status-ok">404</span></td><td>管理员对他人私有资源也按 non-owner 处理；越权后 A 重新读取标题/正文保持不变；重新登录后笔记仍在，最后清理测试笔记</td></tr>
-            <tr><td><strong>真实 R2 上传/下载/隔离/限制/删除</strong></td><td>PNG 上传 <span class="status-ok">201</span>；私有下载 200 且逐字节一致；用户 B 读/删 404；SVG/HTML/伪造 PNG 415；2 MiB+1 413；PDF 上传 201；删除 PNG/PDF 204</td><td>全部运行在 workers.dev 上，绑定真实私有桶 <code>stackprobe-demo-files</code>；删除后再次 GET 返回 404；响应含 <code>no-store</code>、<code>nosniff</code>，无内部错误；管理员概览真实 <code>files</code>/<code>storageBytes</code> 计数；R2 免费额度内</td></tr>
+            <tr><td><strong>真实 R2 上传/下载/隔离/限制/配额/删除</strong></td><td>PNG 上传 <span class="status-ok">201</span>；私有下载 200 且逐字节一致；用户 B 读/删 404；SVG/HTML/伪造 PNG 415；2 MiB+1 413；PDF 上传 201；<strong>文件数配额</strong>：20 个上传 201，第 21 个 <span class="status-ok">409 FILE_COUNT_LIMIT</span>；<strong>存储配额</strong>：12×2 MiB + 1 MiB = 25 MiB 接受，再传 1 个小 PNG <span class="status-ok">413 STORAGE_QUOTA_EXCEEDED</span>；删除 PDF/全部配额测试对象 204</td><td>全部运行在 workers.dev 上，绑定真实私有桶 <code>stackprobe-demo-files</code>；两种配额在真实 R2 上实测并由 JSON 记录（<code>quotaFileLimit</code>、<code>quotaStorageLimit</code>），测试对象已全部清理；删除后再次 GET 返回 404；无内部错误；管理员概览真实 <code>files</code>/<code>storageBytes</code> 计数；R2 免费额度内</td></tr>
             <tr><td><strong>管理员 RBAC 与概览</strong></td><td>错误邀请码 403；正确邀请码注册 <code>admin</code> 201；概览 200；普通用户 403</td><td>概览仅含公开字段（id/email/displayName/role/createdAt），不含 password/hash；<code>recentUsers</code> 只返回 5 个公开键；真实文件/对象指标可见</td></tr>
             <tr><td><strong>静态 Assets 与安全头</strong></td><td><code>/notes</code> 深链直接 200 HTML；未知 API 404 JSON</td><td>静态响应带 <code>Content-Security-Policy</code>（default-src 'self' …）、<code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: DENY</code>；API 响应带 requestId 与 no-store</td></tr>
           </tbody>
@@ -859,7 +858,7 @@ npm run test:e2e          <span class="c"># 真实 Chrome 公网 E2E 14/14（mod
 <span class="c"># 应急降级回退（保留；当前主链接为完整模式）</span>
 npm run deploy:degraded   <span class="c"># 无 R2 绑定；文件 API 503；前端 fail-closed 提示</span>
 npm run deploy            <span class="c"># 恢复完整 R2 模式；D1 数据与 R2 已上传对象保留</span></pre>
-          <p style="margin-top:11px"><strong>回退边界：</strong>降级回退只用于 R2 故障/成本应急，仍保留 Worker Secret、D1 与 R2 桶；切回完整模式只需重新 <code>npm run deploy</code>。历史降级阶段的证据与报告旧版本保留在 Git 历史/日志中，最终结论以当前完整模式证据为准。</p>
+          <p style="margin-top:11px"><strong>回退边界：</strong>降级回退只用于 R2 故障/成本应急，仍保留 Worker Secret、D1 与 R2 桶；切回完整模式只需重新 <code>npm run deploy</code>。历史降级阶段的远程 JSON/日志/截图与报告旧版本完整保留在 Git 历史（提交 <code>1be0393</code> 及更早）；工作区当前远程证据均为最终完整模式，最终结论以当前完整模式证据为准。</p>
         </div>
       </div>
 
@@ -882,7 +881,7 @@ npm run deploy            <span class="c"># 恢复完整 R2 模式；D1 数据�
           <tbody>
             <tr><td><strong>Vue 3 + Hono 统一部署到 Cloudflare Workers</strong></td><td><span class="status-ok">可行 · 已实测公网</span></td><td>同域 workers.dev 页面 + API；真实 Workers Runtime；无 Node 长驻；Worker 启动 {{DEPLOY_STARTUP}} ms；公网健康、API 冒烟与真实 Chrome E2E 全部通过。</td><td>直接采用当前工程结构即可。</td></tr>
             <tr><td><strong>D1 持久化 + SQL migrations + 后端认证/RBAC</strong></td><td><span class="status-ok">可行 · 已实测公网</span></td><td>远程 D1 写入/回读；跨用户 404；普通用户管理 API 403；管理员邀请码 Secret；公网 E2E 刷新/重新登录后数据保持。</td><td>注意免费日读写额度；生产补限流、邮箱验证、MFA、监控。</td></tr>
-            <tr><td><strong>R2 私有文件、2 MiB、四种格式、权限隔离、配额</strong></td><td><span class="status-ok">可行 · 已实测公网（真实 R2）</span></td><td>最终公网 full 模式：API 冒烟真实 PNG/PDF 上传、逐字节回读、跨用户 404、格式/大小拒绝与删除；浏览器 E2E 真实缩略图/下载/删除/刷新持久化；管理员概览真实文件/对象字节。</td><td>R2 订阅已激活；继续使用时监控免费额度与超额账单，设置告警；当前样例用量几十 KiB。</td></tr>
+            <tr><td><strong>R2 私有文件、2 MiB、四种格式、权限隔离、配额</strong></td><td><span class="status-ok">可行 · 已实测公网（真实 R2）</span></td><td>最终公网 full 模式：API 冒烟真实 PNG/PDF 上传、逐字节回读、跨用户 404、格式/大小拒绝与删除；<strong>真实 R2 配额边界实测：20 文件上限 → 第 21 个 409 FILE_COUNT_LIMIT；25 MiB 上限 → 接受满额后下一上传 413 STORAGE_QUOTA_EXCEEDED，测试对象清理归零</strong>；浏览器 E2E 真实缩略图/下载/删除/刷新持久化；管理员概览真实文件/对象字节。</td><td>R2 订阅已激活；继续使用时监控免费额度与超额账单，设置告警；当前样例用量几十 KiB。</td></tr>
             <tr><td><strong>不依赖本机电脑 24 小时公网访问</strong></td><td><span class="status-ok">可行 · Cloudflare 已托管</span></td><td>workers.dev 由 Cloudflare 边缘提供完整页面、API、D1 与 R2；无需本机常驻。最终公网验收 11+14 全部通过。</td><td>免费 Workers 每日 100k 请求/10ms CPU；D1 超限会报错；R2 超额会扣费。需要 SLA 时升级并做监控/告警。</td></tr>
             <tr><td><strong>严格“不绑定任何付款方式”的完整 R2</strong></td><td><span class="status-warn">不适用（已选择订阅）</span></td><td>完整 R2 需要 R2 订阅与有效付款方式，并授权超额按量计费；你已自行完成激活。当前用量 $0 但不等于永远 $0。</td><td>若未来要求零付款方式：只能使用降级回退（无 R2）或另行评估替换存储；当前完整模式依赖你保持 R2 订阅与用量管理。</td></tr>
             <tr><td><strong>作为真实生产业务系统直接开放</strong></td><td><span class="status-warn">原型可行 · 生产需加固</span></td><td>安全与功能骨干成立且公网 R2 已验证；但尚无登录限流、验证码、邮箱验证、MFA、找回密码、病毒扫描、全局配额、账单告警、持久审计与备份演练。</td><td>先按下方清单补生产化能力，再导入真实用户与敏感数据。</td></tr>

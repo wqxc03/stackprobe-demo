@@ -373,7 +373,7 @@ try {
   await step(
     degraded
       ? "降级文件 API：登录用户 GET/POST/DELETE 全部 503 STORAGE_UNAVAILABLE，无对象写入"
-      : "完整 R2 模式：PNG/PDF 上传、私有读取、跨用户 404、格式/容量限制与删除",
+      : "完整 R2 模式：PNG/PDF 上传、私有读取、跨用户 404、格式/容量/配额限制与删除",
     async () => {
       if (degraded) {
         const list = await request("/api/files", { cookie: cookieA });
@@ -478,7 +478,121 @@ try {
         headers: { origin: baseUrl },
       });
       assert.equal(cleanupPdf.status, 204);
-      return { full: true, upload: 201, download: 200, crossUser: 404, done: true };
+
+      // Exercise the real per-user quotas against the live R2-backed Worker.
+      // Every object created here is deleted again before the step returns.
+      const quotaObjects = [];
+      const deleteQuotaObjects = async () => {
+        while (quotaObjects.length > 0) {
+          const id = quotaObjects.pop();
+          const response = await request(`/api/files/${id}`, {
+            method: "DELETE",
+            cookie: cookieA,
+            headers: { origin: baseUrl },
+          });
+          assert.equal(response.status, 204, `quota cleanup failed for ${id}`);
+        }
+      };
+      try {
+        const tinyPng = Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          Buffer.from("stackprobe-remote-quota-probe"),
+        ]);
+        const pngWithSize = (bytes) => {
+          const buffer = Buffer.alloc(bytes);
+          tinyPng.copy(buffer);
+          return buffer;
+        };
+
+        // 20-file per-user count boundary: the 21st upload must be rejected with 409.
+        for (let index = 0; index < 20; index += 1) {
+          const response = await request("/api/files", {
+            method: "POST",
+            cookie: cookieA,
+            formData: uploadForm(tinyPng, `remote-count-${index + 1}.png`, "image/png"),
+            headers: { origin: baseUrl },
+          });
+          const body = await readJson(response);
+          assert.equal(response.status, 201, `count boundary upload ${index + 1}: ${JSON.stringify(body)}`);
+          quotaObjects.push(body.file.id);
+        }
+        const overCount = await request("/api/files", {
+          method: "POST",
+          cookie: cookieA,
+          formData: uploadForm(tinyPng, "remote-count-21.png", "image/png"),
+          headers: { origin: baseUrl },
+        });
+        assert.equal(overCount.status, 409);
+        assert.equal((await readJson(overCount)).error.code, "FILE_COUNT_LIMIT");
+        const countList = await readJson(await request("/api/files", { cookie: cookieA }));
+        assert.equal(countList.files.length, 20);
+        await deleteQuotaObjects();
+
+        // 25 MiB per-user storage boundary: 12 * 2 MiB + 1 MiB = 25 MiB accepted;
+        // the next small upload must be rejected with 413 before touching R2.
+        for (let index = 0; index < 12; index += 1) {
+          const response = await request("/api/files", {
+            method: "POST",
+            cookie: cookieA,
+            formData: uploadForm(pngWithSize(2 * 1024 * 1024), `remote-storage-${index + 1}.png`, "image/png"),
+            headers: { origin: baseUrl },
+          });
+          const body = await readJson(response);
+          assert.equal(response.status, 201, `storage boundary upload ${index + 1}: ${JSON.stringify(body)}`);
+          quotaObjects.push(body.file.id);
+        }
+        const oneMib = await request("/api/files", {
+          method: "POST",
+          cookie: cookieA,
+          formData: uploadForm(pngWithSize(1024 * 1024), "remote-storage-13.png", "image/png"),
+          headers: { origin: baseUrl },
+        });
+        const oneMibBody = await readJson(oneMib);
+        assert.equal(oneMib.status, 201, JSON.stringify(oneMibBody));
+        quotaObjects.push(oneMibBody.file.id);
+        const atBoundary = await readJson(await request("/api/files", { cookie: cookieA }));
+        const usedBytes = atBoundary.files.reduce((sum, file) => sum + file.size, 0);
+        assert.equal(atBoundary.files.length, 13);
+        assert.equal(usedBytes, 25 * 1024 * 1024);
+
+        const overStorage = await request("/api/files", {
+          method: "POST",
+          cookie: cookieA,
+          formData: uploadForm(tinyPng, "remote-storage-overflow.png", "image/png"),
+          headers: { origin: baseUrl },
+        });
+        assert.equal(overStorage.status, 413);
+        assert.equal((await readJson(overStorage)).error.code, "STORAGE_QUOTA_EXCEEDED");
+        const afterReject = await readJson(await request("/api/files", { cookie: cookieA }));
+        assert.equal(afterReject.files.length, 13);
+        await deleteQuotaObjects();
+        const afterCleanup = await readJson(await request("/api/files", { cookie: cookieA }));
+        assert.equal(afterCleanup.files.length, 0);
+
+        return {
+          full: true,
+          upload: 201,
+          download: 200,
+          crossUser: 404,
+          quotaFileLimit: { limit: 20, used: 20, attemptStatus: 409, code: "FILE_COUNT_LIMIT", cleaned: true },
+          quotaStorageLimit: { limitBytes: 25 * 1024 * 1024, usedBytes: 25 * 1024 * 1024, attemptStatus: 413, code: "STORAGE_QUOTA_EXCEEDED", cleaned: true },
+          done: true,
+        };
+      } catch (error) {
+        while (quotaObjects.length > 0) {
+          const id = quotaObjects.pop();
+          try {
+            await request(`/api/files/${id}`, {
+              method: "DELETE",
+              cookie: cookieA,
+              headers: { origin: baseUrl },
+            });
+          } catch {
+            // Best-effort cleanup; the original assertion error is rethrown below.
+          }
+        }
+        throw error;
+      }
     },
   );
 

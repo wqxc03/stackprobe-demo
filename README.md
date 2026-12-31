@@ -9,7 +9,7 @@
 
 ### 过程说明（保留诚实记录）
 
-1. 项目初次部署时账号尚未开通 R2，控制台要求付款方式与超额授权；经用户确认先发布过**降级演示**（无 R2 绑定，文件 API 503，前端隐藏文件入口）。对应 `wrangler.degraded.jsonc`、`STORAGE_MODE=degraded` 逻辑与历史证据保留，作为故障/应急回退路径。
+1. 项目初次部署时账号尚未开通 R2，控制台要求付款方式与超额授权；经用户确认先发布过**降级演示**（无 R2 绑定，文件 API 503，前端隐藏文件入口）。对应 `wrangler.degraded.jsonc`、`STORAGE_MODE=degraded` 逻辑保留为故障/应急回退路径。**历史证据位置说明**：早期降级阶段的远程 JSON/日志/截图已被最终 full 模式结果覆盖，完整保留在 Git 历史（提交 `1be0393` 及更早）；当前工作区 `docs/evidence/remote` 只含最终完整模式证据；本地降级与红绿测试日志仍保留在工作区 `docs/evidence` 根目录。
 2. 2026-12-31 18:35 左右用户自行完成 R2 订阅激活（订单摘要 $0/月；每月免费 10 GB R2 存储、100 万 Class A、1000 万 Class B；超额费率以结账页为准）。
 3. 随后创建私有桶 `stackprobe-demo-files`，使用 `npm run deploy`（完整 `wrangler.jsonc`）重新部署；真实公网 API 冒烟 **11/11**、真实 Chrome 公网 E2E **14/14** 通过，真实 R2 上传/读取/跨用户隔离/格式与容量限制/删除全部实测。
 
@@ -169,7 +169,7 @@ npm run dev          # 应用本地 D1 migration，启动 Vite + 本地 Workers 
 
 - 配置：[`wrangler.degraded.jsonc`](wrangler.degraded.jsonc)，命令 `npm run deploy:degraded`。
 - 无 `r2_buckets` 绑定；`STORAGE_MODE="degraded"`；使用预构建 `dist/worker/index.js` + `dist/client`。
-- 行为：`/api/health` HTTP 200 `status=degraded, mode=degraded, checks.storage=disabled`；`/api/files/*` 匿名 401、已登录 503 `STORAGE_UNAVAILABLE`；首页/拓扑/文件柜/注册页/导航/管理概览明确提示 R2 停用并隐藏文件入口；认证、D1 笔记、管理员概览继续可用。历史降级版本证据保留在 `docs/evidence/remote` 的旧记录/日志中；当前 `remote/e2e-result.json` 已更新为完整模式 14/14。
+- 行为：`/api/health` HTTP 200 `status=degraded, mode=degraded, checks.storage=disabled`；`/api/files/*` 匿名 401、已登录 503 `STORAGE_UNAVAILABLE`；首页/拓扑/文件柜/注册页/导航/管理概览明确提示 R2 停用并隐藏文件入口；认证、D1 笔记、管理员概览继续可用。早期降级版的远程 JSON/日志/截图已被最终 full 结果覆盖，完整保留在 Git 历史（提交 `1be0393` 及更早）；当前工作区 `docs/evidence/remote` 仅含最终完整模式 `remote/e2e-result.json`（14/14）等结果；本地降级与红绿日志仍在 `docs/evidence` 根目录。
 - 恢复完整模式：`npm run deploy`。D1 数据与 R2 已上传对象均保留。
 - 注意：生产 `ADMIN_INVITE_CODE` Secret 在降级/完整切换间保持；两种部署共用同一 Worker 名。
 
@@ -281,8 +281,8 @@ npm run test:e2e            # 当前应输出 14/14 against workers.dev，mode=f
 - Worker 27：health 2、认证 6、笔记 4、管理员 2、文件 7、安全 2、降级 2、存储韧性与故障语义 2。
 - 前端 32：http 6、format 4、upload 2、auth store 3、notes store 3、health store 5、FilesPage fail-closed 3、AppHeader 导航 2、RegisterPage 文案 2、AdminPage 指标 2。
 - 本地 E2E 14：本地完整 R2 模拟文件上传/预览/下载/删除、D1 笔记、RBAC、路由守卫、移动端、0 浏览器错误。
-- 远程 smoke 11（full 分支）+ 远程 E2E 14（full 分支）：真实公网 Worker + 真实 D1 + **真实 R2** 的注册/登录/Cookie/CSRF/校验、笔记 CRUD 与跨用户 404、PNG/PDF 上传并逐字节回读、跨用户文件读/删 404、SVG/HTML/伪造类型与 2MiB+1 拒绝、删除清理、管理员概览真实文件/对象指标（`files>=1`、`storageBytes>=样例 PNG 大小`）、公网 SPA 深链/安全头、390px 移动端无横向溢出、0 浏览器错误。
-- 历史降级证据（早期 11/13 等）仍保留在 `docs/evidence` 旧日志中，仅作过程记录；当前 `remote/*.json` 均为完整模式 full 结果。
+- 远程 smoke 11（full 分支）+ 远程 E2E 14（full 分支）：真实公网 Worker + 真实 D1 + **真实 R2** 的注册/登录/Cookie/CSRF/校验、笔记 CRUD 与跨用户 404、PNG/PDF 上传并逐字节回读、跨用户文件读/删 404、SVG/HTML/伪造类型与 2MiB+1 拒绝、**真实 R2 每账号配额边界实测**（20 个文件后第 21 个 → 409 `FILE_COUNT_LIMIT`；12×2MiB+1MiB=25MiB 接受后再传 → 413 `STORAGE_QUOTA_EXCEEDED`；测试对象全部清理）、管理员概览真实文件/对象指标（`files>=1`、`storageBytes>=样例 PNG 大小`）、公网 SPA 深链/安全头、390px 移动端无横向溢出、0 浏览器错误。
+- 历史降级证据（早期远程 11/13 等）完整保留在 Git 历史（提交 `1be0393` 及更早）；工作区当前 `docs/evidence/remote/*.json`、日志与截图均为完整模式 full 结果，本地红绿/降级测试日志仍保留在 `docs/evidence` 根目录。
 
 ---
 

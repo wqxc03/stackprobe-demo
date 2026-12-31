@@ -54,6 +54,42 @@ try {
     const nonDataImages = [...document.images]
       .map((image) => image.getAttribute("src") || "")
       .filter((src) => !src.startsWith("data:image/"));
+    const rgb = (value) => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const luminance = (value) => {
+      const channels = rgb(value).map((channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const contrast = (foreground, background) => {
+      const a = luminance(foreground);
+      const b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const finalBanner = document.querySelector(".final-banner");
+    const bannerBackground = getComputedStyle(finalBanner).backgroundColor;
+    const bannerTextContrast = [...finalBanner.querySelectorAll("h3, p, strong, .kicker")]
+      .map((element) => ({
+        tag: element.tagName.toLowerCase(),
+        className: typeof element.className === "string" ? element.className : "",
+        text: (element.textContent || "").trim().slice(0, 36),
+        color: getComputedStyle(element).color,
+        contrast: Number(contrast(getComputedStyle(element).color, bannerBackground).toFixed(2)),
+      }))
+      .filter((item) => item.text.length > 0);
+    // Any viewport-fixed element (for example a progress bar) can be baked into
+    // stitched element screenshots and falsely look like an overlapping rule.
+    const fixedOverlays = [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        if (style.position !== "fixed" || style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
+          return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+      })
+      .map((element) => ({ tag: element.tagName.toLowerCase(), className: element.className, id: element.id }));
     return {
       title: document.title,
       h1: document.querySelector("h1")?.textContent?.trim(),
@@ -81,6 +117,9 @@ try {
       externalLinks: [...document.querySelectorAll('a[href^="http"]')].map((a) => a.href),
       scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
       viewportWidth: window.innerWidth,
+      progressElements: document.querySelectorAll(".progress").length,
+      fixedOverlays,
+      bannerTextContrast,
     };
   });
 
@@ -92,6 +131,10 @@ try {
   assert.equal(facts.sections, 10);
   assert.ok(facts.images >= 7, `expected 7 embedded screenshots, got ${facts.images}`);
   assert.ok(facts.scrollWidth <= facts.viewportWidth + 1, `desktop report overflows: ${facts.scrollWidth} > ${facts.viewportWidth}`);
+  assert.equal(facts.progressElements, 0, "report must not contain a fixed progress bar that overlays content in element screenshots");
+  assert.deepEqual(facts.fixedOverlays, [], `viewport-fixed overlays could cover report content: ${JSON.stringify(facts.fixedOverlays)}`);
+  const lowContrastText = facts.bannerTextContrast.filter((item) => item.contrast < 4.5);
+  assert.deepEqual(lowContrastText, [], `final banner text below WCAG AA contrast: ${JSON.stringify(lowContrastText)}`);
   assert.deepEqual(consoleErrors, []);
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(externalRequests, [], `report should not fetch external resources at load: ${externalRequests.join(", ")}`);
@@ -130,6 +173,8 @@ try {
     consoleErrors: consoleErrors.length,
     pageErrors: pageErrors.length,
     htmlBytes: fs.statSync(reportPath).size,
+    finalBannerMinContrast: Math.min(...facts.bannerTextContrast.map((item) => item.contrast)),
+    fixedOverlays: facts.fixedOverlays.length,
     screenshots: fs.readdirSync(shotDir).filter((name) => name.endsWith(".png")),
   }, null, 2));
 } finally {

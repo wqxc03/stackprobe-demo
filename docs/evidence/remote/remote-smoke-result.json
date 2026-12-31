@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-12-31T10:39:24.086Z",
+  "startedAt": "2026-12-31T11:14:43.022Z",
   "baseUrl": "https://stackprobe-demo.stackprobe.workers.dev",
   "node": "v26.15.0",
   "checks": [
     {
       "name": "GET /api/health：真实 Workers Runtime 与模式检查",
       "ok": true,
-      "durationMs": 1475,
+      "durationMs": 1110,
       "httpStatus": 200,
       "mode": "full",
       "checks": {
@@ -17,20 +17,20 @@
     {
       "name": "匿名访问受保护 API：notes / files / admin 全部 401 JSON",
       "ok": true,
-      "durationMs": 957,
+      "durationMs": 569,
       "protectedEndpointsChecked": 4
     },
     {
       "name": "注册普通用户 A：201、规范化邮箱、HttpOnly/Secure Cookie、角色不可伪造",
       "ok": true,
-      "durationMs": 313,
+      "durationMs": 526,
       "httpStatus": 201,
       "role": "user"
     },
     {
       "name": "输入验证与防滥用：重复邮箱 409、弱密码 400、非法 JSON 400、跨站 Origin 403",
       "ok": true,
-      "durationMs": 1121,
+      "durationMs": 791,
       "duplicate": 409,
       "weakPassword": 400,
       "csrf": 403,
@@ -40,7 +40,7 @@
     {
       "name": "会话：/me 恢复用户；错误密码与未知邮箱统一 401；正确登录换发新 Cookie",
       "ok": true,
-      "durationMs": 1607,
+      "durationMs": 1013,
       "wrongPassword": 401,
       "unknownEmail": 401,
       "login": 200
@@ -48,46 +48,60 @@
     {
       "name": "D1 私有笔记：创建、列表、详情、PATCH，并在新请求中回读",
       "ok": true,
-      "durationMs": 658,
+      "durationMs": 611,
       "httpStatus": 201,
       "updated": 200
     },
     {
       "name": "注册普通用户 B；B 对 A 的笔记读/改/删都得到 404，A 的数据保持不变",
       "ok": true,
-      "durationMs": 1313,
+      "durationMs": 1406,
       "crossUserRead": 404,
       "crossUserPatch": 404,
       "crossUserDelete": 404
     },
     {
-      "name": "完整 R2 模式：PNG/PDF 上传、私有读取、跨用户 404、格式/容量限制与删除",
+      "name": "完整 R2 模式：PNG/PDF 上传、私有读取、跨用户 404、格式/容量/配额限制与删除",
       "ok": true,
-      "durationMs": 4273,
+      "durationMs": 47350,
       "full": true,
       "upload": 201,
       "download": 200,
       "crossUser": 404,
+      "quotaFileLimit": {
+        "limit": 20,
+        "used": 20,
+        "attemptStatus": 409,
+        "code": "FILE_COUNT_LIMIT",
+        "cleaned": true
+      },
+      "quotaStorageLimit": {
+        "limitBytes": 26214400,
+        "usedBytes": 26214400,
+        "attemptStatus": 413,
+        "code": "STORAGE_QUOTA_EXCEEDED",
+        "cleaned": true
+      },
       "done": true
     },
     {
       "name": "管理员邀请码与 RBAC：错误邀请码 403、正确邀请码 admin、管理员概览 200、普通用户 403",
       "ok": true,
-      "durationMs": 905,
+      "durationMs": 741,
       "adminRole": "admin",
       "normalUserAdminApi": 403,
       "totals": {
-        "users": 39,
-        "admins": 11,
-        "notes": 10,
-        "files": 1,
-        "storageBytes": 20220
+        "users": 44,
+        "admins": 13,
+        "notes": 11,
+        "files": 2,
+        "storageBytes": 40440
       }
     },
     {
       "name": "登出撤销服务端会话；旧 Cookie 失效；重新登录后 D1 笔记仍在并清理",
       "ok": true,
-      "durationMs": 1080,
+      "durationMs": 1079,
       "logout": 204,
       "oldSessionRejected": true,
       "persistenceAfterLogin": true,
@@ -96,7 +110,7 @@
     {
       "name": "静态 Assets：SPA 深链返回 index.html，安全响应头存在，/api 未知路由为 JSON 404",
       "ok": true,
-      "durationMs": 222,
+      "durationMs": 228,
       "spaDeepLink": 200,
       "apiUnknown": 404,
       "staticCspChecked": true
@@ -116,11 +130,11 @@
       "maxFilesPerUser": 20,
       "maxStoragePerUserBytes": 26214400
     },
-    "timestamp": "2026-12-31T10:39:24.344Z"
+    "timestamp": "2026-12-31T11:14:42.877Z"
   },
   "ok": true,
   "healthAfter": {
     "status": "ok"
   },
-  "finishedAt": "2026-12-31T10:39:38.157Z"
+  "finishedAt": "2026-12-31T11:15:38.592Z"
 }
