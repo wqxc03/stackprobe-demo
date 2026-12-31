@@ -1,0 +1,2 @@
+# Keep evidence logs reviewable as text on GitHub.
+*.log text eol=lf
