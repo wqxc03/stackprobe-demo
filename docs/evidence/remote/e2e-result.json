@@ -1,15 +1,15 @@
 {
-  "startedAt": "2026-12-31T10:16:04.853Z",
+  "startedAt": "2026-12-31T10:39:50.624Z",
   "baseUrl": "https://stackprobe-demo.stackprobe.workers.dev",
-  "targetMode": "degraded",
+  "targetMode": "full",
   "health": {
-    "status": "degraded",
-    "mode": "degraded",
+    "status": "ok",
+    "mode": "full",
     "environment": "production",
     "runtime": "Cloudflare-Workers",
     "checks": {
       "database": "ok",
-      "storage": "disabled"
+      "storage": "ok"
     },
     "limits": {
       "maxUploadBytes": 2097152,
@@ -22,70 +22,75 @@
     {
       "name": "首页加载、实时健康探测与桌面布局",
       "ok": true,
-      "durationMs": 2059
+      "durationMs": 3066
     },
     {
       "name": "注册普通用户并进入笔记工作台",
       "ok": true,
-      "durationMs": 2223
+      "durationMs": 1670
     },
     {
       "name": "在笔记工作台创建第一条笔记并写入 D1",
       "ok": true,
-      "durationMs": 507
+      "durationMs": 562
     },
     {
       "name": "编辑笔记、刷新页面并从 D1 重新读取",
       "ok": true,
-      "durationMs": 1556
+      "durationMs": 1588
     },
     {
       "name": "创建第二条笔记并通过二次确认删除",
       "ok": true,
-      "durationMs": 471
+      "durationMs": 564
     },
     {
-      "name": "降级文件柜：显示 R2 未开通说明，且不渲染上传控件或文件输入",
+      "name": "私有文件柜：上传 PNG 与 PDF 到 R2，并显示缩略图",
       "ok": true,
-      "durationMs": 1459
+      "durationMs": 5849
     },
     {
-      "name": "降级文件 API：匿名 401；已登录 GET/POST/DELETE 均为 503 STORAGE_UNAVAILABLE",
+      "name": "客户端预检拒绝 SVG，不发送上传请求且不改变文件列表",
       "ok": true,
-      "durationMs": 3384
+      "durationMs": 7
     },
     {
-      "name": "降级目标下健康检查延迟/503时，文件柜入口始终 fail-closed",
+      "name": "鉴权预览与下载：PNG 内容与上传文件逐字节一致",
       "ok": true,
-      "durationMs": 2199
+      "durationMs": 1057
+    },
+    {
+      "name": "删除 PDF 文件，并刷新确认 PNG 对象仍持久化可读",
+      "ok": true,
+      "durationMs": 1699
     },
     {
       "name": "权限边界：普通用户调用管理员 API 得到 403，匿名调用笔记 API 得到 401",
       "ok": true,
-      "durationMs": 1896
+      "durationMs": 2037
     },
     {
       "name": "前端路由守卫：普通用户直达 /admin 被送回总览并提示无权限",
       "ok": true,
-      "durationMs": 2078
+      "durationMs": 2412
     },
     {
       "name": "登出撤销会话，受保护路由跳转登录；重新登录后笔记仍在",
       "ok": true,
-      "durationMs": 2962
+      "durationMs": 2989
     },
     {
       "name": "移动端 390×844：首页、笔记、文件均无横向溢出且状态清晰",
       "ok": true,
-      "durationMs": 6487
+      "durationMs": 6956
     },
     {
       "name": "管理员邀请码注册、RBAC 导航、管理概览指标与最近用户",
       "ok": true,
-      "durationMs": 8384
+      "durationMs": 7172
     }
   ],
   "browserErrors": [],
   "ok": true,
-  "finishedAt": "2026-12-31T10:16:40.799Z"
+  "finishedAt": "2026-12-31T10:40:28.624Z"
 }
